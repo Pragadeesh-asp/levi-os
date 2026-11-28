@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:test": "node scripts/db-verify.mjs"
+    "db:test": "node scripts/db-verify.mjs",
+    "db:rehearse": "node scripts/rehearse-deploy.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",
