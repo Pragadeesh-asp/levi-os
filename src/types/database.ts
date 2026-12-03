@@ -274,6 +274,14 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      device_connections: {
+        /** token_hash exists in the table but no client may read it. */
+        Row: { id: string; user_id: string; label: string; created_at: string; last_used_at: string | null; revoked_at: string | null };
+        /** Written only by create_device_connection() / revoke_device_connection(). */
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       ai_runs: {
         Row: { id: number; user_id: string; kind: AiRunKind; model: string | null; ok: boolean; detail: string | null; created_at: string };
         Insert: never;
@@ -489,6 +497,8 @@ export interface Database {
         Args: { p_offers: Json; p_model: string | null };
         Returns: number;
       };
+      create_device_connection: { Args: { p_label: string }; Returns: string };
+      revoke_device_connection: { Args: { p_id: string }; Returns: undefined };
       accept_side_quest: { Args: { p_side_quest_id: string }; Returns: undefined };
       decline_side_quest: { Args: { p_side_quest_id: string }; Returns: undefined };
       complete_side_quest: { Args: { p_side_quest_id: string; p_evidence: string }; Returns: number };

@@ -236,7 +236,7 @@ async function literalRestoreCheck({ sb, workDir, pre, say }) {
 async function suiteChecks({ sb, say }) {
   let assertions = 0;
   let allOk = true;
-  for (const t of readdirSync(rel("supabase", "tests")).filter((n) => n !== "00_bootstrap.sql" && n.endsWith(".sql")).sort()) {
+  for (const t of readdirSync(rel("supabase", "tests")).filter((n) => n !== "00_bootstrap.sql" && n.endsWith(".sql") && n < "13").sort()) { // 13+ test later migrations
     const r = sql(sb, readFileSync(rel("supabase", "tests", t), "utf8"), "supabase_admin");
     const n = (r.err.match(/ok - /g) ?? []).length;
     assertions += n;

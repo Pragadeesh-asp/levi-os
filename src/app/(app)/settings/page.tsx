@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/ActionForm";
+import { DeviceConnections } from "@/components/DeviceConnections";
 import { ConfigurationNotice, Field, PageHeader, Panel, SignedOutState } from "@/components/ui";
 import { getSessionContext, isSupabaseConfigured } from "@/lib/queries";
 import { isAiConfigured } from "@/lib/ai/client";
@@ -56,6 +57,12 @@ export default async function SettingsPage() {
   const { displayName, timeZone, today } = session;
   const prefs = await getAiPreferences(session);
   const aiReady = isAiConfigured();
+  const { data: connections, error: connectionsError } = await session.supabase
+    .from("device_connections")
+    .select("id, label, created_at, last_used_at")
+    .is("revoked_at", null)
+    .order("created_at", { ascending: false });
+  if (connectionsError) throw new Error(`Could not load connected devices: ${connectionsError.message}`);
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -126,6 +133,18 @@ export default async function SettingsPage() {
               Offer side quests automatically when I open Today
             </label>
           </ActionForm>
+        </div>
+      </Panel>
+
+      <Panel>
+        <div className="stack-sm">
+          <p className="eyebrow">Connected apps</p>
+          <h2>Today in Command Center</h2>
+          <p className="muted">
+            Shows today&apos;s missions, habits, side quests and level next to your work tasks. Read-only: Command Center
+            never gets your sign-in and cannot change anything.
+          </p>
+          <DeviceConnections connections={connections ?? []} timeZone={timeZone} />
         </div>
       </Panel>
 
