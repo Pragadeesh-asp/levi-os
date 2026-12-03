@@ -24,7 +24,7 @@ export function DeviceConnections({ connections, timeZone }: { connections: Devi
       {state?.error ? <p className="notice error" role="alert">{state.error}</p> : null}
       {state?.code ? (
         <div className="stack-sm" role="status">
-          <p>Copy this into Command Center → Settings → LEVI OS today. It is shown only once.</p>
+          <p>Copy this into Command Center → Settings → LEVI Leveling today. It is shown only once.</p>
           <textarea readOnly rows={4} value={state.code} aria-label="Connect code" onFocus={(event) => event.currentTarget.select()} />
         </div>
       ) : null}

@@ -1,5 +1,5 @@
 /**
- * Prompts and parsers for LEVI OS's AI features. Pure functions: the context goes in,
+ * Prompts and parsers for LEVI Leveling's AI features. Pure functions: the context goes in,
  * messages come out; the model's text comes back, validated offers come out. Nothing
  * the model says is trusted — the database applies the real limits again.
  */

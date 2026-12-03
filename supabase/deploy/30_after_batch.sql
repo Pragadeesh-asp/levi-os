@@ -58,7 +58,7 @@ begin
     end if;
   end loop;
 
-  -- The views the app reads must exist (the original LEVI OS errors named them).
+  -- The views the app reads must exist (the original LEVI Leveling errors named them).
   foreach v_actual in array array['public.player_stats','public.level_history','public.focus_session_log',
                                   'public.action_history','public.xp_by_source'] loop
     if to_regclass(v_actual) is null then

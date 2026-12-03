@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { signInProblemMessage } from "@/lib/auth-callback";
 import { LoginForm } from "./LoginForm";
 
-export const metadata: Metadata = { title: "Sign in · LEVI OS" };
+export const metadata: Metadata = { title: "Sign in · LEVI Leveling" };
 
 /**
  * Reads `?problem=` (set by `/auth/callback` when a link fails) on the server, so the

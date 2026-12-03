@@ -15,7 +15,7 @@ insert into auth.users (id, email) values
 set role authenticated;
 set request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-00000000000a';
 insert into public.quests (id, title, kind) values
-  ('a1000000-0000-4000-8000-000000000001', 'Ship LEVI OS v1', 'main'),
+  ('a1000000-0000-4000-8000-000000000001', 'Ship LEVI Leveling v1', 'main'),
   ('a1000000-0000-4000-8000-000000000003', 'Read two chapters', 'main');
 insert into public.quests (id, title, kind, parent_quest_id) values
   ('a1000000-0000-4000-8000-000000000002', 'Finish the deploy runbook', 'subquest', 'a1000000-0000-4000-8000-000000000001'),

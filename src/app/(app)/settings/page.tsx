@@ -8,7 +8,7 @@ import { getAiPreferences } from "@/lib/ai/context";
 import { saveAiPreferences } from "../side-quests/actions";
 import { saveDisplayName, saveTimeZone } from "./actions";
 
-export const metadata: Metadata = { title: "Settings · LEVI OS" };
+export const metadata: Metadata = { title: "Settings · LEVI Leveling" };
 
 /** A short, common list for the datalist; the server validates against the full tz database. */
 const COMMON_TIME_ZONES = [
@@ -69,7 +69,7 @@ export default async function SettingsPage() {
       <PageHeader
         eyebrow="Settings"
         title="Your account, your calendar"
-        description="Everything in LEVI OS is scoped to you and measured in your own local days."
+        description="Everything in LEVI Leveling is scoped to you and measured in your own local days."
       />
 
       <Panel>
@@ -116,7 +116,7 @@ export default async function SettingsPage() {
           <h2>What are you into?</h2>
           <p className="muted">
             Side quests and day plans are chosen from these, plus your quests, missions, habits and the last 14 days.
-            {aiReady ? " AI is connected through FreeLLMAPI." : " AI is not connected yet: add FREELLMAPI_API_KEY to .env.local and restart LEVI OS."}
+            {aiReady ? " AI is connected through FreeLLMAPI." : " AI is not connected yet: add FREELLMAPI_API_KEY to .env.local and restart LEVI Leveling."}
           </p>
           <ActionForm action={saveAiPreferences} submitLabel="Save AI preferences" resetOnSuccess={false}>
             <Field label="Interests" htmlFor="ai-interests" hint="Comma-separated, up to 20 (e.g. rust, piano, running, sci-fi books).">

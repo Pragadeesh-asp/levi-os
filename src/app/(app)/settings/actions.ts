@@ -52,7 +52,7 @@ export async function createDeviceConnection(_state: ConnectResult | null, formD
     if (error || !data) throw new Error(error?.message ?? "No code was returned.");
     const url = supabaseProjectUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
     const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    if (!url || !key) throw new Error("LEVI OS is not configured.");
+    if (!url || !key) throw new Error("LEVI Leveling is not configured.");
     revalidatePath("/settings");
     return { code: connectCode(url, key, data) };
   } catch (error) {

@@ -49,7 +49,7 @@ async function offerNewSideQuests(count?: number): Promise<number> {
 /** "Suggest side quests" button. */
 export async function suggestSideQuests(): Promise<ActionResult> {
   try {
-    if (!isAiConfigured()) throw new AiError("AI is not set up. Add FREELLMAPI_API_KEY to .env.local and restart LEVI OS.");
+    if (!isAiConfigured()) throw new AiError("AI is not set up. Add FREELLMAPI_API_KEY to .env.local and restart LEVI Leveling.");
     const offered = await offerNewSideQuests();
     revalidateSideQuests();
     return offered > 0

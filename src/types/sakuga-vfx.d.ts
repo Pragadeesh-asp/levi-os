@@ -1,7 +1,7 @@
 import type { DetailedHTMLProps, HTMLAttributes } from "react";
 
 /**
- * The two sakuga-vfx custom elements LEVI OS uses. The scripts are vendored,
+ * The two sakuga-vfx custom elements LEVI Leveling uses. The scripts are vendored,
  * unchanged, in public/sakuga-vfx (MIT; provenance in docs/THIRD_PARTY.md).
  */
 export interface SakugaButtonElement extends HTMLElement {

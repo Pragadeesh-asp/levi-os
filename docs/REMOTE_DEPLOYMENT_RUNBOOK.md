@@ -1,4 +1,4 @@
-# LEVI OS — Remote Supabase Deployment Runbook
+# LEVI Leveling — Remote Supabase Deployment Runbook
 
 **Status (2026-12-03): EXECUTED on production.** All 8 files (the 7 below plus
 `20261129120000_ai_side_quests.sql`) are live and verified; see section 15. Sections 0-14 describe the
@@ -9,7 +9,7 @@ run the batch again: the preflight now refuses, because the objects exist.
 **Deliverable:** 7 of the 11 local migration files — the reconciliation migration plus the six later
 files (§2). The four phase-1/phase-2 files are deliberately **not** applied (§2.3).
 
-**Why it matters now:** the LEVI OS app reports `Could not find the table 'public.player_stats'`,
+**Why it matters now:** the LEVI Leveling app reports `Could not find the table 'public.player_stats'`,
 `public.daily_missions`, `public.habit_logs`, `public.focus_session_log` and the function
 `public.day_summary` "in the schema cache" (observed 2026-11-28). All five are created by this
 batch, which is consistent with the premise that the batch was never applied (§1.2).
@@ -270,11 +270,11 @@ Remove-Item Env:DATABASE_URL
 ```
 
 Expected: every stage ends with its green "Next:" line; `Rollback` ends with
-`preflight after rollback` ok. Also point a local LEVI OS (`.env.local` of a scratch copy, never
+`preflight after rollback` ok. Also point a local LEVI Leveling (`.env.local` of a scratch copy, never
 the real one) at the throwaway project between `Batch` and `BuildRollback` and click through §9.2.
 Record the work-folder log in §12. **Delete the throwaway project afterwards** (it holds only the
 two `@example.test` users). If `prepare-throwaway.ps1` cannot insert into `auth.users` on the
-hosted project, sign up two users through a scratch LEVI OS against the throwaway project instead,
+hosted project, sign up two users through a scratch LEVI Leveling against the throwaway project instead,
 and note it.
 
 ### 5.5 Local rehearsal (agents and owner) — `npm run db:rehearse`
@@ -492,13 +492,13 @@ Rehearsal: 43/43 checks passed.
 
 ## 15. Production execution record (2026-11-29 to 2026-12-03)
 
-The owner authorized the agent to change the LEVI OS database, up to wiping it. It was not
+The owner authorized the agent to change the LEVI Leveling database, up to wiping it. It was not
 wiped: the batch was applied to the existing tables through the Supabase connector.
 
 **What the live project really looked like** (read-only, before any change)
 
 - It is shared with Sunshine Home (`sh_*` tables and functions). Nothing of it was touched.
-- LEVI OS held 1 profile and no quests, steps or XP.
+- LEVI Leveling held 1 profile and no quests, steps or XP.
 - Its schema was not the stand-in used in section 14: it had `prevent_*` triggers, other policy
   names and column-level grants. The history had 6 rows, two of them Sunshine Home's.
 - `complete_quest_step` was broken (`column reference "completed_at" is ambiguous`), so no quest
@@ -540,5 +540,5 @@ Because of that the rehearsal was rebuilt from the exact live schema
 **Not verified:** the app's own screens against production, signed in (9.2).
 
 **Undoing it:** `supabase/deploy/rollback/live_20261129_rebuild.sql` plus the saved profile row, in one
-transaction, rehearsed as `live-rebuild`. It deletes everything written to LEVI OS since. Take a
+transaction, rehearsed as `live-rebuild`. It deletes everything written to LEVI Leveling since. Take a
 `pg_dump` first.

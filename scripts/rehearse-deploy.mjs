@@ -97,7 +97,7 @@ async function scenario(name, { hardened, seed, after, replica = false, seedFile
     console.log(`  PostgreSQL ${admin(sb, "select current_setting('server_version')")}, disposable cluster on 127.0.0.1:${sb.port}; postgres is not a superuser\n`);
     applyFile(sb, rel("supabase", "deploy", "rehearsal", "00_supabase_like.sql"), "supabase_admin");
     if (replica) {
-      // The exact live LEVI OS schema read on 2026-11-29 (includes its default privileges).
+      // The exact live LEVI Leveling schema read on 2026-11-29 (includes its default privileges).
       applyFile(sb, rel("supabase", "deploy", "rehearsal", "10_live_replica_20261129.sql"), "postgres");
     } else {
       for (const f of proxyFiles) applyFile(sb, rel("supabase", "migrations", f), "postgres");

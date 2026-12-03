@@ -1,6 +1,6 @@
 -- ===========================================================================
 -- ROLLBACK for the LIVE project (2026-11-29), used when no pg_dump exists:
--- part 1 removes the LEVI OS footprint, part 2 rebuilds the exact pre-batch live
+-- part 1 removes the LEVI Leveling footprint, part 2 rebuilds the exact pre-batch live
 -- schema (from the read-only catalog capture in rehearsal/10_live_replica_20261129.sql)
 -- without touching handle_new_user() or the auth.users trigger, and the enum types
 -- are kept (so 'achievement' stays in xp_source: harmless, nothing uses it then).
@@ -9,7 +9,7 @@
 -- ===========================================================================
 
 -- ===========================================================================
--- ROLLBACK PART 1 of 2 — remove the LEVI OS footprint so part 2 (the verified
+-- ROLLBACK PART 1 of 2 — remove the LEVI Leveling footprint so part 2 (the verified
 -- pre-batch dump) can recreate it exactly.
 --
 -- Never run on its own. scripts/deploy/levi-os-deploy.ps1 -Step BuildRollback
@@ -25,7 +25,7 @@
 -- policy, trigger and constraint on them, whatever generation they are.
 --
 -- Kept: handle_new_user() (the auth.users trigger depends on it; the batch does
--- not change it) and everything that is not LEVI OS (e.g. Sunshine Home's sh_*).
+-- not change it) and everything that is not LEVI Leveling (e.g. Sunshine Home's sh_*).
 -- No CASCADE anywhere: anything else that depends on these objects makes the
 -- whole transaction fail instead of being dropped silently.
 -- ===========================================================================

@@ -1,4 +1,4 @@
--- READ-ONLY. One row per LEVI OS object kind with an md5 of its definition, so a
+-- READ-ONLY. One row per LEVI Leveling object kind with an md5 of its definition, so a
 -- deployed project can be compared with a local database built from the repo.
 -- Function bodies are compared without comments and with whitespace collapsed.
 -- Sunshine Home's sh_* objects share the project and are excluded.

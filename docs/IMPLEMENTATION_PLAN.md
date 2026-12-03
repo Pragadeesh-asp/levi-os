@@ -1,6 +1,6 @@
-# LEVI OS — Implementation Plan
+# LEVI Leveling — Implementation Plan
 
-An ordered, executable roadmap for finishing LEVI OS — **not** replacing it.
+An ordered, executable roadmap for finishing LEVI Leveling — **not** replacing it.
 
 **Statuses:** ✅ verified (a command or route was actually exercised) · 🟡 partial
 (something real exists, something real is missing) · ⏭ not started · 🔒 needs the project

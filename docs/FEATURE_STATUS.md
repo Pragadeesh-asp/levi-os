@@ -1,4 +1,4 @@
-# LEVI OS — Feature Status
+# LEVI Leveling — Feature Status
 
 Honest, per-feature status. **Statuses:** ✅ verified · 🟡 partial · ⏭ not started.
 "Verified" means there is a command or route that was actually exercised — not that the
@@ -174,4 +174,4 @@ _Last verified: 2026-10-18. Commands: `npm run lint` · `npm run typecheck` · `
 - Auth email delivery depends on the Supabase project's configuration and cannot be
   verified from the repository.
 - `AGENTS.md` / `CLAUDE.md` are generated/maintained tooling notes at the repo root and
-  are not part of LEVI OS runtime behaviour.
+  are not part of LEVI Leveling runtime behaviour.

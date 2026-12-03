@@ -1,5 +1,5 @@
 -- ===========================================================================
--- LEVI OS deployment preflight (runbook §4, gate P9). READ-ONLY.
+-- LEVI Leveling deployment preflight (runbook §4, gate P9). READ-ONLY.
 --
 -- Run against the target BEFORE any migration of the 7-file batch. It reads
 -- catalogs and counts rows; it creates, changes and deletes nothing. It turns
@@ -49,7 +49,7 @@ begin
     failures := failures || 'S3: xp_source already contains ''achievement''; confirm the cause before deploying';
   end if;
 
-  -- 3. Migration history: the 4 LEVI OS rows the audit recorded, no row for any
+  -- 3. Migration history: the 4 LEVI Leveling rows the audit recorded, no row for any
   --    batch file, and (informational) rows other apps sharing the project added.
   --    Read live 2026-11-29: the 4 LEVI rows plus sunshine_home_visitors and
   --    sh_visit_calendar from Sunshine Home.
@@ -57,9 +57,9 @@ begin
     execute $q$select count(*) from supabase_migrations.schema_migrations
       where name in ('202609110001_initial_core','20260911055031_quest_engine','phase2_hardening','phase2_api_grants')$q$ into v_count;
     if v_count <> 4 then
-      failures := failures || format('S3/S5: %s of the 4 audited LEVI OS history rows are present', v_count);
+      failures := failures || format('S3/S5: %s of the 4 audited LEVI Leveling history rows are present', v_count);
     else
-      raise notice 'ok - the 4 audited LEVI OS history rows are present';
+      raise notice 'ok - the 4 audited LEVI Leveling history rows are present';
     end if;
     execute $q$select string_agg(name, ', ') from supabase_migrations.schema_migrations
       where name ~ '(quest_core_reconciliation|xp_source_achievement|core_loop_engine|plan_edit_grants|day_review_backfill|focus_sessions_and_ordering|action_history_and_analytics|ai_side_quests)'$q$ into v_text;

@@ -40,11 +40,11 @@ function NavLinks({ compact = false }: { compact?: boolean }) {
 export function SidebarNav() {
   return (
     <aside className="sidebar">
-      <Link href="/dashboard" className="brand" aria-label="LEVI OS home">
+      <Link href="/dashboard" className="brand" aria-label="LEVI Leveling home">
         <span className="brand-mark" aria-hidden="true">
           L
         </span>
-        LEVI OS
+        LEVI Leveling
       </Link>
       <NavLinks />
       <div className="stack-sm muted" style={{ fontSize: "0.8rem" }}>

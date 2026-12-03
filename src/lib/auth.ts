@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { syncAchievements } from "@/lib/queries";
 
-/** Every write in LEVI OS is scoped to the signed-in user; RLS enforces it again. */
+/** Every write in LEVI Leveling is scoped to the signed-in user; RLS enforces it again. */
 export async function requireUser() {
   const supabase = await createClient();
   const {
