@@ -416,7 +416,7 @@ dump, outside Git): **it is the only record of what was applied** (§3).
 | Production preflight (read-only) | ⏳ pending — owner-run | — |
 | Production backup + PITR confirmation | ⏳ pending — **no backup exists yet** (none found on this machine 2026-11-28) | — |
 | Production execution, §9.2 app smoke tests | ⏳ not started | — |
-| PowerShell 7 (`pwsh`) | ⚠ not tested; Windows PowerShell 5.1 is the tested shell | — |
+| PowerShell 7 (`pwsh`) | ✅ rehearsed 2026-12-03 | `LEVI_POWERSHELL=pwsh.exe npm run db:rehearse -- --scenario=live` → 19/19 |
 
 Limits of the evidence: the rehearsal's Supabase imitation is built from documented behaviour, not
 from Supabase's images (no Docker here). It cannot prove the hosted `postgres` role's exact rights

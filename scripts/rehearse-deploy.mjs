@@ -81,7 +81,7 @@ const leftovers = (sb) => admin(sb, `select coalesce(string_agg(n, ', '), '') fr
 function runStage(sb, bin, workDir, stage, extra = []) {
   const env = { ...process.env, DATABASE_URL: sb.url("postgres") };
   for (const key of ["PGPASSWORD", "PGHOST", "PGPORT", "PGUSER", "PGDATABASE"]) delete env[key];
-  const r = spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", deployScript,
+  const r = spawnSync(process.env.LEVI_POWERSHELL ?? "powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", deployScript,
     "-Step", stage, "-WorkDir", workDir, "-PgBin", bin, ...extra], { encoding: "utf8", env });
   return { ok: r.status === 0, out: `${r.stdout ?? ""}${r.stderr ?? ""}` };
 }
