@@ -31,7 +31,7 @@ export function DeviceConnections({ connections, timeZone }: { connections: Devi
       {connections.length ? (
         <div className="items">
           {connections.map((connection) => (
-            <article className="item row-between" key={connection.id}>
+            <article className="item" key={connection.id}>
               <span>
                 {connection.label}{" "}
                 <span className="faint">

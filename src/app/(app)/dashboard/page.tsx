@@ -159,7 +159,7 @@ export default async function DashboardPage() {
             Side quests
           </Link>
         </div>
-        {aiReady ? <PlanMyDay /> : null}
+        {aiReady ? <div style={{ marginTop: 14 }}><PlanMyDay /></div> : null}
       </Panel>
 
       <div className="grid">
