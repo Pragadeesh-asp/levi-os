@@ -525,7 +525,10 @@ Because of that the rehearsal was rebuilt from the exact live schema
 | 3 core loop engine | applied 2026-11-29 |
 | 4 to 8 | applied 2026-12-03; PostgREST reload requested |
 
-**Verification**
+`20261203120000_device_connections.sql` (read-only "today" for Command Center) was applied the same way on
+2026-12-03; `npm run db:fingerprint` includes it and matches production (54 functions, 21 relations).
+
+**Verification** (of the 8-file batch)
 
 - `supabase/deploy/fingerprint.sql` on production equals `npm run db:fingerprint` (replica plus the
   repository's files) for all 9 kinds: 51 functions, 174 columns, 81 constraints, 32 indexes, 27

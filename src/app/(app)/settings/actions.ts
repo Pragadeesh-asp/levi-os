@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { failure, success, type ActionResult } from "@/lib/action-result";
 import { requireUser } from "@/lib/auth";
-import { cleanOptionalText, cleanTimeZone } from "@/lib/input-validation";
+import { connectCode } from "@/lib/connect-code";
+import { cleanId, cleanOptionalText, cleanTimeZone } from "@/lib/input-validation";
+import { supabaseProjectUrl } from "@/lib/supabase/project-url";
 
 /** Time zone is validated against the database's own tz database, server-side. */
 export async function saveTimeZone(_state: ActionResult | null, formData: FormData): Promise<ActionResult> {
@@ -33,5 +35,39 @@ export async function saveDisplayName(_state: ActionResult | null, formData: For
     return success("Display name saved.");
   } catch (error) {
     return failure(error, "The display name could not be saved.");
+  }
+}
+
+export interface ConnectResult {
+  code?: string;
+  error?: string;
+}
+
+/** Creates a read-only device connection and returns its code once. */
+export async function createDeviceConnection(_state: ConnectResult | null, formData: FormData): Promise<ConnectResult> {
+  try {
+    const { supabase } = await requireUser();
+    const label = cleanOptionalText(formData.get("label"), "A device name", 60) ?? "Command Center";
+    const { data, error } = await supabase.rpc("create_device_connection", { p_label: label });
+    if (error || !data) throw new Error(error?.message ?? "No code was returned.");
+    const url = supabaseProjectUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (!url || !key) throw new Error("LEVI OS is not configured.");
+    revalidatePath("/settings");
+    return { code: connectCode(url, key, data) };
+  } catch (error) {
+    return { error: failure(error, "The connect code could not be created.").error };
+  }
+}
+
+export async function revokeDeviceConnection(_state: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  try {
+    const { supabase } = await requireUser();
+    const { error } = await supabase.rpc("revoke_device_connection", { p_id: cleanId(formData.get("connectionId"), "A connection") });
+    if (error) throw new Error(error.message);
+    revalidatePath("/settings");
+    return success("Disconnected. Its code no longer works.");
+  } catch (error) {
+    return failure(error, "The device could not be disconnected.");
   }
 }
