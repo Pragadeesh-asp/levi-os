@@ -1,4 +1,6 @@
-# LEVI OS
+# LEVI Leveling
+
+Formerly LEVI OS. The repository, scripts, folder and database keep the old `levi-os` identifiers.
 
 An evidence-based personal operating system. Every number on screen is derived from a
 record you actually saved — XP is an append-only ledger, levels and streaks are computed

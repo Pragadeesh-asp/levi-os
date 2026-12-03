@@ -27,7 +27,7 @@ import {
 } from "@/lib/queries";
 import { endFocus, startFocus } from "./actions";
 
-export const metadata: Metadata = { title: "Focus · LEVI OS" };
+export const metadata: Metadata = { title: "Focus · LEVI Leveling" };
 
 function SessionLine({
   session,

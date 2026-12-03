@@ -63,7 +63,7 @@ export async function chat(
   options: { maxTokens?: number; temperature?: number; timeoutMs?: number; fetchImpl?: typeof fetch } = {},
 ): Promise<ChatResult> {
   const config = getAiConfig();
-  if (!config) throw new AiError("AI is not set up. Add FREELLMAPI_API_KEY to .env.local and restart LEVI OS.");
+  if (!config) throw new AiError("AI is not set up. Add FREELLMAPI_API_KEY to .env.local and restart LEVI Leveling.");
   const doFetch = options.fetchImpl ?? fetch;
   let response: Response;
   try {

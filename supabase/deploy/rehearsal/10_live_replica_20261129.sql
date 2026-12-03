@@ -1,5 +1,5 @@
 -- ===========================================================================
--- REHEARSAL ONLY. Faithful replica of the LIVE LEVI OS schema on project
+-- REHEARSAL ONLY. Faithful replica of the LIVE LEVI Leveling schema on project
 -- ecmetptkxmrpduqhmsxo as read on 2026-11-29 (read-only catalog queries:
 -- types, columns, constraints, indexes, view, RLS, policies, triggers,
 -- table/column/function ACLs and postgres's default privileges in public).

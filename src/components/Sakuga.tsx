@@ -7,7 +7,7 @@ import { ACHIEVEMENT_EVENT } from "@/lib/reward";
 import type { SakugaButtonElement, SakugaToastElement } from "@/types/sakuga-vfx";
 
 /**
- * LEVI OS's use of sakuga-vfx: anime-style reactions on the moments that earn
+ * LEVI Leveling's use of sakuga-vfx: anime-style reactions on the moments that earn
  * XP. The elements are progressive enhancement: until their scripts load, the
  * page renders ordinary buttons, and prefers-reduced-motion turns the effects off.
  * The reward itself (the check and the toast) is played by reward() in lib/reward.ts.

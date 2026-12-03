@@ -3,7 +3,7 @@ import { Badge, ConfigurationNotice, EmptyState, Field, PageHeader, Panel, Progr
 import { getQuestOverview, getQuestSteps, getSessionContext, isSupabaseConfigured } from "@/lib/queries";
 import { completeQuestStep, createQuest, createQuestStep, deleteQuest, updateQuest } from "./actions";
 
-export const metadata: Metadata = { title: "Quests · LEVI OS" };
+export const metadata: Metadata = { title: "Quests · LEVI Leveling" };
 
 /**
  * Quests are the long arc: a main quest is an outcome, a subquest is a milestone and a

@@ -23,7 +23,7 @@ function writeSeen(level: number) {
 }
 
 /**
- * The one celebratory moment in LEVI OS: when the level the server reports is higher
+ * The one celebratory moment in LEVI Leveling: when the level the server reports is higher
  * than the last one this browser saw, a full-screen card announces it. The first visit
  * only records the level, so nobody gets a fake level-up on sign-in.
  */

@@ -1,11 +1,11 @@
-# LEVI OS — Project Audit
+# LEVI Leveling — Project Audit
 
 _Last verified: 2026-10-18 · Next.js 16.3.4 (Turbopack) · Node 22 · stage A (undo/redo, day
 review, habit backfill) included._
 
 ## 1. Purpose and scope
 
-LEVI OS is a personal Life Operating System. Its promise is narrow and testable:
+LEVI Leveling is a personal Life Operating System. Its promise is narrow and testable:
 
 > every number shown on screen is derived from a record the user actually saved.
 

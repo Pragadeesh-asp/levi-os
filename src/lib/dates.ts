@@ -1,7 +1,7 @@
 /**
  * Calendar-date utilities.
  *
- * LEVI OS stores habit logs, missions and journals against a *local calendar date*
+ * LEVI Leveling stores habit logs, missions and journals against a *local calendar date*
  * (`YYYY-MM-DD`), never against a UTC instant. This module is the single place that
  * converts an instant to a calendar date for a given IANA time zone, so streaks and
  * "today" never drift because of a UTC/local mismatch.

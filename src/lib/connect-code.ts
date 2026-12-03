@@ -1,6 +1,6 @@
 /**
  * The one-time code the player pastes into LEVI Command Center: the project's public
- * address and publishable key (both already in every page LEVI OS serves) plus the
+ * address and publishable key (both already in every page LEVI Leveling serves) plus the
  * connection's secret token. Read-only; revoked from Settings.
  */
 export const CONNECT_PREFIX = "levi1.";

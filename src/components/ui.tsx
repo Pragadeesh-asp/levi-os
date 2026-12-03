@@ -173,7 +173,7 @@ export function SignedOutState({ module }: { module: string }) {
         <p className="eyebrow">{module}</p>
         <h1>Sign in to continue</h1>
         <p className="muted">
-          LEVI OS keeps every record private to your account, so this screen has nothing to show until you
+          LEVI Leveling keeps every record private to your account, so this screen has nothing to show until you
           sign in.
         </p>
         <div className="row">

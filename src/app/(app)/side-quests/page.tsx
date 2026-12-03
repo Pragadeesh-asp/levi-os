@@ -8,7 +8,7 @@ import { getSessionContext, isSupabaseConfigured } from "@/lib/queries";
 import type { Tables } from "@/types/database";
 import { acceptSideQuest, completeSideQuest, declineSideQuest, suggestSideQuests } from "./actions";
 
-export const metadata: Metadata = { title: "Side quests · LEVI OS" };
+export const metadata: Metadata = { title: "Side quests · LEVI Leveling" };
 
 const DIFFICULTY_TONE: Record<string, string> = { easy: "completed", medium: "active", hard: "blocked" };
 
@@ -54,7 +54,7 @@ function SideQuestCard({ quest, today }: { quest: Tables<"side_quests">; today: 
 /**
  * Side quests: optional challenges the AI picks from your interests, quests, habits and
  * recent days. Rewards are fixed by difficulty in the database (30 / 60 / 120 XP), and
- * completing one needs a line of evidence, like every other XP in LEVI OS.
+ * completing one needs a line of evidence, like every other XP in LEVI Leveling.
  */
 export default async function SideQuestsPage() {
   if (!isSupabaseConfigured()) return <ConfigurationNotice />;
@@ -78,7 +78,7 @@ export default async function SideQuestsPage() {
         <Panel>
           <EmptyState
             title="AI is not set up yet"
-            description="Open the FreeLLMAPI app, copy its unified key (Keys → Unified API key), add FREELLMAPI_API_KEY=… to LEVI OS's .env.local, and restart LEVI OS."
+            description="Open the FreeLLMAPI app, copy its unified key (Keys → Unified API key), add FREELLMAPI_API_KEY=… to LEVI Leveling's .env.local, and restart LEVI Leveling."
           />
         </Panel>
       ) : null}

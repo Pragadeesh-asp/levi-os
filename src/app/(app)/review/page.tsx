@@ -19,7 +19,7 @@ import {
 import { relativeDayLabel, resolveReviewDate } from "@/lib/review";
 import { formatXp } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Day review · LEVI OS" };
+export const metadata: Metadata = { title: "Day review · LEVI Leveling" };
 
 function signedXp(amount: number): string {
   return `${amount > 0 ? "+" : amount < 0 ? "−" : ""}${formatXp(Math.abs(amount))}`;

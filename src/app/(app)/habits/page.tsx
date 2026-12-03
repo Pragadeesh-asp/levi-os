@@ -15,7 +15,7 @@ import {
 } from "@/lib/queries";
 import { createHabit, setHabitArchived } from "./actions";
 
-export const metadata: Metadata = { title: "Habits · LEVI OS" };
+export const metadata: Metadata = { title: "Habits · LEVI Leveling" };
 
 const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 

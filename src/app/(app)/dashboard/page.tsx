@@ -27,7 +27,7 @@ import {
 } from "@/lib/queries";
 import { formatXp } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Today · LEVI OS" };
+export const metadata: Metadata = { title: "Today · LEVI Leveling" };
 
 const EMPTY_STATS: PlayerStats = {
   user_id: "",

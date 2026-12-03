@@ -12,7 +12,7 @@ import { Panel } from "@/components/ui";
  */
 export default function AppError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
-    console.error("LEVI OS module error:", error);
+    console.error("LEVI Leveling module error:", error);
   }, [error]);
 
   // "Could not find the table/function … in the schema cache" means the database is

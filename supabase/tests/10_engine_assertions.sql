@@ -1,5 +1,5 @@
 -- ===========================================================================
--- Integration assertions for the LEVI OS database engine.
+-- Integration assertions for the LEVI Leveling database engine.
 -- Requires: 00_bootstrap.sql, every migration applied in filename order.
 -- Runs as the postgres role and switches into `authenticated` to exercise RLS.
 -- ===========================================================================
@@ -180,7 +180,7 @@ end $$;
 -- Daily missions: complete, reopen, re-complete — never double-counted
 -- ---------------------------------------------------------------------------
 set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
-select public.create_mission(current_date, 'Ship the LEVI OS audit', 'high', 90, 'docs/PROJECT_AUDIT.md exists') as mission_id \gset
+select public.create_mission(current_date, 'Ship the LEVI Leveling audit', 'high', 90, 'docs/PROJECT_AUDIT.md exists') as mission_id \gset
 
 select public.set_mission_status(:'mission_id', 'active', null);
 select public.test_assert(
@@ -334,7 +334,7 @@ do $$
 begin
   begin
     delete from public.daily_missions
-    where id = (select id from public.daily_missions where title = 'Ship the LEVI OS audit');
+    where id = (select id from public.daily_missions where title = 'Ship the LEVI Leveling audit');
     raise exception 'ASSERTION FAILED: a mission that awarded XP was deleted';
   exception when others then
     if sqlerrm like 'ASSERTION FAILED%' then raise; end if;

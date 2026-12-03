@@ -10,7 +10,7 @@ import { getAnalyticsRange, getMissionsBetween, getSessionContext, isSupabaseCon
 import { formatXp } from "@/lib/utils";
 import { planNextWeek } from "./actions";
 
-export const metadata: Metadata = { title: "Week · LEVI OS" };
+export const metadata: Metadata = { title: "Week · LEVI Leveling" };
 
 /**
  * The weekly review: what this week (Monday to today) actually produced, from the same

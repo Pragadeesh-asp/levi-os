@@ -1,4 +1,4 @@
-# LEVI OS — Architecture
+# LEVI Leveling — Architecture
 
 This document explains **why** the system is shaped the way it is. The invariant behind
 every rule is the same:

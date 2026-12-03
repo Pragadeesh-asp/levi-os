@@ -15,7 +15,7 @@ import {
 } from "@/lib/queries";
 import { createMission } from "./actions";
 
-export const metadata: Metadata = { title: "Missions · LEVI OS" };
+export const metadata: Metadata = { title: "Missions · LEVI Leveling" };
 
 /**
  * The daily loop, one calendar date at a time.
