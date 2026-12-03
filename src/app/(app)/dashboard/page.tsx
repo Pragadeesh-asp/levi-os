@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AutoSideQuests, PlanMyDay } from "@/components/AiPanels";
+import { getSideQuests } from "@/lib/ai/context";
+import { isAiConfigured } from "@/lib/ai/client";
 import { Badge, ConfigurationNotice, EmptyState, PageHeader, Panel, ProgressBar, SignedOutState, StatTile } from "@/components/ui";
 import { describeAction, rate, sumDays, trendBars, XP_SOURCE_LABELS } from "@/lib/analytics";
 import { addDays, isoWeekday, toCalendarDate, toLocalTime } from "@/lib/dates";
@@ -56,6 +59,10 @@ export default async function DashboardPage() {
   const session = await getSessionContext();
   if (!session) return <SignedOutState module="Today" />;
   const { supabase, today, timeZone, displayName } = session;
+  const aiReady = isAiConfigured();
+  const openSideQuests = (await getSideQuests(session, 10)).filter(
+    (quest) => (quest.status === "offered" || quest.status === "accepted") && quest.expires_on >= today,
+  );
 
   const momentumFrom = addDays(today, -13);
   const [statsRow, missions, overdue, habits, todayLogs, quests, history, achievements, range, xpBySource, actions] =
@@ -129,6 +136,31 @@ export default async function DashboardPage() {
           It&apos;s Sunday: your weekly review is ready. Look back at the week and set next week&apos;s three missions →
         </a>
       ) : null}
+
+      <Panel>
+        <div className="row" style={{ justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          <div className="stack-sm">
+            <p className="eyebrow">AI coach</p>
+            <h2>
+              {openSideQuests.length
+                ? `${openSideQuests.length} side quest${openSideQuests.length === 1 ? "" : "s"} waiting`
+                : aiReady
+                  ? "No side quests open"
+                  : "Set up AI for side quests and day plans"}
+            </h2>
+            {openSideQuests.slice(0, 3).map((quest) => (
+              <p key={quest.id} className="faint">
+                {quest.title} · +{quest.xp_reward} XP
+              </p>
+            ))}
+            {aiReady ? <AutoSideQuests today={today} /> : <p className="faint">Add FREELLMAPI_API_KEY to .env.local (see Side quests).</p>}
+          </div>
+          <Link className="button secondary" href="/side-quests">
+            Side quests
+          </Link>
+        </div>
+        {aiReady ? <PlanMyDay /> : null}
+      </Panel>
 
       <div className="grid">
         <Panel>

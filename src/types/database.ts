@@ -25,6 +25,9 @@ export type ActionKind =
   | "habit_unlogged"
   | "time_zone_changed";
 export type ActionSubject = "mission" | "habit" | "profile";
+export type SideQuestStatus = "offered" | "accepted" | "completed" | "declined" | "expired";
+export type SideQuestDifficulty = "easy" | "medium" | "hard";
+export type AiRunKind = "side_quests" | "day_plan" | "week_review";
 
 /**
  * Shapes of the objects Supabase returns. Kept hand-written (rather than generated)
@@ -231,6 +234,52 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      ai_preferences: {
+        Row: {
+          user_id: string;
+          interests: string[];
+          about: string | null;
+          auto_side_quests: boolean;
+          daily_side_quest_count: number;
+          updated_at: string;
+        };
+        /** Written only by set_ai_preferences(). */
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      side_quests: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string;
+          description: string;
+          reason: string | null;
+          category: string;
+          difficulty: SideQuestDifficulty;
+          estimate_minutes: number | null;
+          xp_reward: number;
+          status: SideQuestStatus;
+          offered_on: string;
+          expires_on: string;
+          linked_quest_id: string | null;
+          evidence: string | null;
+          completed_at: string | null;
+          model: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        /** Written only by the side-quest functions. */
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      ai_runs: {
+        Row: { id: number; user_id: string; kind: AiRunKind; model: string | null; ok: boolean; detail: string | null; created_at: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: {
       quest_progress: {
@@ -428,12 +477,28 @@ export interface Database {
           achievements_unlocked: number;
         }[];
       };
+      set_ai_preferences: {
+        Args: { p_interests: string[]; p_about: string | null; p_auto_side_quests: boolean; p_daily_side_quest_count: number };
+        Returns: undefined;
+      };
+      record_ai_run: {
+        Args: { p_kind: AiRunKind; p_model: string | null; p_ok: boolean; p_detail: string | null };
+        Returns: undefined;
+      };
+      offer_side_quests: {
+        Args: { p_offers: Json; p_model: string | null };
+        Returns: number;
+      };
+      accept_side_quest: { Args: { p_side_quest_id: string }; Returns: undefined };
+      decline_side_quest: { Args: { p_side_quest_id: string }; Returns: undefined };
+      complete_side_quest: { Args: { p_side_quest_id: string; p_evidence: string }; Returns: number };
     };
     Enums: {
       quest_kind: QuestKind;
       evidence_type: EvidenceType;
       xp_source: XpSource;
       mission_status: MissionStatus;
+      side_quest_status: SideQuestStatus;
     };
     CompositeTypes: Record<string, never>;
   };

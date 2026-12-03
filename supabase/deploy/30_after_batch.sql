@@ -30,7 +30,9 @@ begin
     select e.name, p.oid
     from (values ('set_mission_status'),('log_habit'),('reorder_missions'),('sync_achievements'),
                  ('start_focus_session'),('end_focus_session'),('day_summary'),('create_mission'),
-                 ('reopen_mission'),('habit_summary'),('focus_summary'),('analytics_range'),('set_time_zone')) e(name)
+                 ('reopen_mission'),('habit_summary'),('focus_summary'),('analytics_range'),('set_time_zone'),
+                 ('set_ai_preferences'),('record_ai_run'),('offer_side_quests'),('accept_side_quest'),
+                 ('decline_side_quest'),('complete_side_quest')) e(name)
     left join pg_proc p on p.proname = e.name and p.pronamespace = 'public'::regnamespace
   loop
     if r.oid is null then
@@ -45,7 +47,7 @@ begin
   for r in
     select e.name, to_regclass('public.' || e.name) as oid
     from (values ('daily_missions'),('habits'),('habit_logs'),('achievements'),('player_achievements'),
-                 ('focus_sessions'),('action_log')) e(name)
+                 ('focus_sessions'),('action_log'),('side_quests'),('ai_preferences'),('ai_runs')) e(name)
   loop
     if r.oid is null then
       failures := failures || format('item 8: table %s is missing', r.name);

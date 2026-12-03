@@ -33,7 +33,7 @@ const deployScript = rel("scripts", "deploy", "levi-os-deploy.ps1");
 const proxyFiles = ["202609110001_initial_core.sql", "20260911055031_quest_engine.sql", "20260911140000_phase2_hardening.sql"];
 const keep = process.argv.includes("--keep-logs");
 const only = process.argv.find((a) => a.startsWith("--scenario="))?.split("=")[1];
-const batchTables = ["daily_missions", "habits", "habit_logs", "achievements", "player_achievements", "focus_sessions", "action_log"];
+const batchTables = ["daily_missions", "habits", "habit_logs", "achievements", "player_achievements", "focus_sessions", "action_log", "side_quests", "ai_preferences", "ai_runs"];
 
 const results = [];
 function record(scenario, check, passed, detail = "") {
@@ -87,7 +87,7 @@ function runStage(sb, bin, workDir, stage, extra = []) {
 }
 const lastLines = (text, n = 12) => text.split(/\r?\n/).filter((l) => l.trim()).slice(-n).join("\n      ");
 
-async function scenario(name, { hardened, seed, after }) {
+async function scenario(name, { hardened, seed, after, replica = false, seedFile = null }) {
   console.log(`\n=== Scenario: ${name}\n`);
   const bin = findPgBin();
   const sb = await startSandbox({ bin, superuser: "supabase_admin", label: "levi-os-rehearsal" });
@@ -96,10 +96,15 @@ async function scenario(name, { hardened, seed, after }) {
   try {
     console.log(`  PostgreSQL ${admin(sb, "select current_setting('server_version')")}, disposable cluster on 127.0.0.1:${sb.port}; postgres is not a superuser\n`);
     applyFile(sb, rel("supabase", "deploy", "rehearsal", "00_supabase_like.sql"), "supabase_admin");
-    for (const f of proxyFiles) applyFile(sb, rel("supabase", "migrations", f), "postgres");
-    if (hardened) applyFile(sb, rel("supabase", "deploy", "optional_restore_default_privilege_hardening.sql"), "postgres");
-    if (seed) applyFile(sb, rel("supabase", "deploy", "rehearsal", "20_seed.sql"), "supabase_admin");
-    say("audited-state proxy built as non-superuser postgres" + (seed ? " and seeded through the v1 RPC" : ""), true);
+    if (replica) {
+      // The exact live LEVI OS schema read on 2026-11-29 (includes its default privileges).
+      applyFile(sb, rel("supabase", "deploy", "rehearsal", "10_live_replica_20261129.sql"), "postgres");
+    } else {
+      for (const f of proxyFiles) applyFile(sb, rel("supabase", "migrations", f), "postgres");
+      if (hardened) applyFile(sb, rel("supabase", "deploy", "optional_restore_default_privilege_hardening.sql"), "postgres");
+    }
+    if (seed) applyFile(sb, rel("supabase", "deploy", "rehearsal", seedFile ?? (replica ? "21_seed_live.sql" : "20_seed.sql")), "supabase_admin");
+    say((replica ? "live replica" : "audited-state proxy") + " built as non-superuser postgres" + (seed ? " and seeded" : ""), true);
 
     let stage = runStage(sb, bin, workDir, "Preflight");
     if (hardened) {
@@ -131,7 +136,7 @@ async function scenario(name, { hardened, seed, after }) {
       if (!stage.ok) return;
     }
     stage = runStage(sb, bin, workDir, "Batch");
-    say("re-running Batch re-applies nothing (markers)", stage.ok && (stage.out.match(/already applied earlier/g) ?? []).length === 5,
+    say("re-running Batch re-applies nothing (markers)", stage.ok && (stage.out.match(/already applied earlier/g) ?? []).length === 6,
       stage.ok ? "" : lastLines(stage.out));
 
     const post = snapshot(sb);
@@ -139,7 +144,7 @@ async function scenario(name, { hardened, seed, after }) {
       pre.ledgerIds.split(",").filter(Boolean).every((id) => post.ledgerIds.split(",").includes(id));
     say("every pre-batch row is unchanged after the batch", kept, kept ? "" : JSON.stringify({ pre, post }));
 
-    if (seed) {
+    if (seed && !seedFile) {
       const smoke = sql(sb, readFileSync(rel("supabase", "deploy", "rehearsal", "40_smoke.sql"), "utf8"), "supabase_admin");
       say("smoke checks (runbook 9.2, database level)", smoke.ok && /SMOKE PASSED/.test(smoke.out),
         smoke.ok ? `${(smoke.err.match(/ok - /g) ?? []).length} checks` : lastLines(smoke.err));
@@ -194,6 +199,25 @@ async function rollbackChecks({ sb, bin, workDir, pre, say }) {
   say("the batch can be deployed again after a rollback", stage.ok, stage.ok ? "" : lastLines(stage.out, 20));
 }
 
+/** The production path without pg_dump: live rebuild file + the saved profile row, one transaction. */
+async function liveRebuildChecks({ sb, pre, say }) {
+  const rebuild = readFileSync(rel("supabase", "deploy", "rollback", "live_20261129_rebuild.sql"), "utf8");
+  const profile = "insert into public.profiles (id, display_name, created_at, updated_at) values " +
+    "('f0000000-0000-4000-8000-00000000000f', 'REHEARSAL OWNER', '2026-11-27 18:40:51+00', '2026-11-27 18:44:38+00');";
+  const run = sql(sb, ["begin;", rebuild, profile, "commit;"].join(String.fromCharCode(10)), "postgres");
+  say("live rebuild + saved profile row runs as one transaction (as postgres)", run.ok, run.ok ? "" : lastLines(run.err));
+  if (!run.ok) return;
+  const restored = snapshot(sb);
+  const restoredDetail = detail(sb);
+  for (const line of pre.detail) if (!restoredDetail.includes(line)) console.log(`      backup only:   ${line}`);
+  for (const line of restoredDetail) if (!pre.detail.includes(line)) console.log(`      restored only: ${line}`);
+  const diff = [...dataKeys, ...shapeKeys].filter((k) => k !== "xpSource" && pre[k] !== restored[k]);
+  say("profile, columns, policies, triggers, functions and grants equal the live pre-batch state", diff.length === 0 && !leftovers(sb),
+    diff.length ? `differs: ${diff.join(", ")}` : "xp_source keeps 'achievement' (documented, unused)");
+  const signup = sql(sb, "insert into auth.users (id, email) values ('cccccccc-0000-4000-8000-00000000000c', 'after@example.test'); select count(*) from public.profiles;", "supabase_admin");
+  say("sign-up still creates a profile after the rebuild", signup.ok && signup.out.endsWith("2"), signup.ok ? signup.out : signup.err);
+}
+
 async function literalRestoreCheck({ sb, workDir, pre, say }) {
   const marker = readFileSync(join(workDir, "backup.verified"), "utf8").trim().split(/\s+/);
   const env = { ...process.env };
@@ -227,6 +251,9 @@ if (findPgBin() === null) {
 }
 if (!only || only === "rollback") await scenario("rollback — A9 holds, seeded, deploy, smoke, rollback", { hardened: true, seed: true, after: rollbackChecks });
 if (!only || only === "stock") await scenario("stock — A9 false, seeded, deploy, smoke, old restore command", { hardened: false, seed: true, after: literalRestoreCheck });
+if (!only || only === "live") await scenario("live — exact live schema (2026-11-29), seeded, deploy, smoke, rollback", { hardened: true, seed: true, replica: true, after: rollbackChecks });
+if (!only || only === "live-rebuild") await scenario("live-rebuild — live schema + 1 profile, deploy, rebuild without pg_dump", { hardened: true, seed: true, replica: true, seedFile: "22_seed_live_profile.sql", after: liveRebuildChecks });
+if (!only || only === "live-suites") await scenario("live-suites — exact live schema, empty, deploy, full SQL suites", { hardened: true, seed: false, replica: true, after: suiteChecks });
 if (!only || only === "suites") await scenario("suites — A9 holds, empty, deploy, full SQL suites", { hardened: true, seed: false, after: suiteChecks });
 
 const failed = results.filter((r) => !r.passed);

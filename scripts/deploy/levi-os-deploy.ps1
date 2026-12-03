@@ -8,7 +8,7 @@
     Backup     pg_dump of schema public into -WorkDir, verified with pg_restore --list
     Reconcile  file 1 in one transaction (+ lock_timeout), then the §9.1 items 1-5 checks   (needs G1)
     Enum       file 2 on its own, then the committed-value check in a new session          (needs G2)
-    Batch      files 3-7, one transaction each, schema reload, §9.1 items 6-8 checks      (needs G3)
+    Batch      files 3-8, one transaction each, schema reload, §9.1 items 6-8 checks      (needs G3)
     Verify     read-only: every acceptance check again
 
   Emergency path (owner decision, runbook section 5.3):
@@ -57,7 +57,8 @@ $Batch = @(
   '20260918110000_plan_edit_grants.sql',
   '20260918120000_day_review_backfill.sql',
   '20260918130000_focus_sessions_and_ordering.sql',
-  '20261018090000_action_history_and_analytics.sql'
+  '20261018090000_action_history_and_analytics.sql',
+  '20261129120000_ai_side_quests.sql'
 )
 
 function Write-Step([string]$Text) { Write-Host "==> $Text" -ForegroundColor Cyan }
@@ -167,7 +168,7 @@ function Test-BatchHashes {
     $actual = (Get-FileHash -Algorithm SHA256 (Join-Path $Migrations $name)).Hash
     if ($actual -ne $manifest[$name]) { Stop-Deploy "S7: $name has SHA-256 $actual, expected $($manifest[$name])." }
   }
-  Write-Ok 'the 7 batch files match supabase/deploy/batch.sha256'
+  Write-Ok "the $($Batch.Count) batch files match supabase/deploy/batch.sha256"
 }
 
 function Test-BackupPresent {
@@ -307,7 +308,7 @@ switch ($Step) {
     Test-BatchHashes
     Write-Step 'State check: the enum value is committed'
     Invoke-Check '20_after_enum.sql' 'enum check'
-    Write-Step 'Files 3-7, one transaction each'
+    Write-Step 'Files 3-8, one transaction each'
     for ($i = 2; $i -lt $Batch.Count; $i++) { Invoke-Migration $Batch[$i] -SingleTransaction }
     Write-Step 'Ask PostgREST to reload the schema'
     $r = Invoke-Psql @('-q', '-c', "notify pgrst, 'reload schema';")

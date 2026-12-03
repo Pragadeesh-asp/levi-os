@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/ActionForm";
+import { WeekAiReview } from "@/components/AiPanels";
+import { isAiConfigured } from "@/lib/ai/client";
 import { Badge, ConfigurationNotice, EmptyState, Field, PageHeader, Panel, SignedOutState, StatTile } from "@/components/ui";
 import { rate, sumDays } from "@/lib/analytics";
 import { addDays, isoWeekday, startOfWeek } from "@/lib/dates";
@@ -55,6 +57,15 @@ export default async function WeekPage() {
           <StatTile label="Focus" value={formatDuration(week.focus_seconds)} hint={`${week.focus_completed} of ${week.focus_sessions} sessions counted · ${week.achievements_unlocked} achievement${week.achievements_unlocked === 1 ? "" : "s"}`} />
         </Panel>
       </div>
+
+      {isAiConfigured() ? (
+        <Panel>
+          <p className="eyebrow">AI review</p>
+          <WeekAiReview
+            weekSummary={`${weekStart} to ${today}: ${week.missions_completed}/${week.missions_total} missions done, ${week.habits_logged}/${week.habits_expected} habit check-ins, ${Math.round(week.focus_seconds / 60)} focus minutes, ${week.xp_net} XP net. Finished: ${wins.map((m) => m.title).slice(0, 8).join("; ") || "nothing"}. Missed: ${misses.map((m) => m.title).slice(0, 8).join("; ") || "nothing"}.`}
+          />
+        </Panel>
+      ) : null}
 
       <div className="grid-wide">
         <Panel>
