@@ -54,8 +54,10 @@ alter default privileges for role postgres in schema public grant all on sequenc
 
 create schema supabase_migrations;
 create table supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
+-- The live history as read 2026-11-29: 4 LEVI OS rows + 2 Sunshine Home rows.
 insert into supabase_migrations.schema_migrations (version, name) values
-  ('20260911000001', 'audited_row_1'), ('20260911000002', 'audited_row_2'),
-  ('20260911000003', 'audited_row_3'), ('20260911000004', 'audited_row_4');
+  ('20260911060754', '202609110001_initial_core'), ('20260911060942', '20260911055031_quest_engine'),
+  ('20260912103443', 'phase2_hardening'), ('20260912103524', 'phase2_api_grants'),
+  ('20261119095529', 'sunshine_home_visitors'), ('20261120140729', 'sh_visit_calendar');
 grant usage on schema supabase_migrations to postgres;
 grant select on supabase_migrations.schema_migrations to postgres;

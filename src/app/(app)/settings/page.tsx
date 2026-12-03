@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { ActionForm } from "@/components/ActionForm";
 import { ConfigurationNotice, Field, PageHeader, Panel, SignedOutState } from "@/components/ui";
 import { getSessionContext, isSupabaseConfigured } from "@/lib/queries";
+import { isAiConfigured } from "@/lib/ai/client";
+import { getAiPreferences } from "@/lib/ai/context";
+import { saveAiPreferences } from "../side-quests/actions";
 import { saveDisplayName, saveTimeZone } from "./actions";
 
 export const metadata: Metadata = { title: "Settings · LEVI OS" };
@@ -51,6 +54,8 @@ export default async function SettingsPage() {
   const session = await getSessionContext();
   if (!session) return <SignedOutState module="Settings" />;
   const { displayName, timeZone, today } = session;
+  const prefs = await getAiPreferences(session);
+  const aiReady = isAiConfigured();
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -94,6 +99,32 @@ export default async function SettingsPage() {
                 <option value={zone} key={zone} />
               ))}
             </datalist>
+          </ActionForm>
+        </div>
+      </Panel>
+
+      <Panel>
+        <div className="stack-sm" id="ai">
+          <p className="eyebrow">AI coach</p>
+          <h2>What are you into?</h2>
+          <p className="muted">
+            Side quests and day plans are chosen from these, plus your quests, missions, habits and the last 14 days.
+            {aiReady ? " AI is connected through FreeLLMAPI." : " AI is not connected yet: add FREELLMAPI_API_KEY to .env.local and restart LEVI OS."}
+          </p>
+          <ActionForm action={saveAiPreferences} submitLabel="Save AI preferences" resetOnSuccess={false}>
+            <Field label="Interests" htmlFor="ai-interests" hint="Comma-separated, up to 20 (e.g. rust, piano, running, sci-fi books).">
+              <input id="ai-interests" name="interests" defaultValue={prefs?.interests.join(", ") ?? ""} maxLength={900} placeholder="rust, piano, running" />
+            </Field>
+            <Field label="About you" htmlFor="ai-about" hint="Optional, up to 1,000 characters: goals, constraints, what motivates you.">
+              <textarea id="ai-about" name="about" rows={3} maxLength={1000} defaultValue={prefs?.about ?? ""} />
+            </Field>
+            <Field label="Side quests per day" htmlFor="ai-count" hint="1 to 5.">
+              <input id="ai-count" name="dailyCount" type="number" min={1} max={5} defaultValue={prefs?.daily_side_quest_count ?? 3} />
+            </Field>
+            <label className="row" style={{ gap: 8 }}>
+              <input type="checkbox" name="autoSideQuests" defaultChecked={prefs?.auto_side_quests ?? true} />
+              Offer side quests automatically when I open Today
+            </label>
           </ActionForm>
         </div>
       </Panel>

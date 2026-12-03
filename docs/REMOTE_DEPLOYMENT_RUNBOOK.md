@@ -1,12 +1,9 @@
 # LEVI OS — Remote Supabase Deployment Runbook
 
-**Status (2026-11-28): procedure rehearsed and tooled. Production NOT executed. A throwaway hosted
-Supabase rehearsal is PENDING and needs the owner (§5.4). See §13 for completed vs pending.**
-
-This revision replaces the 2026-10-19 paper runbook. Every procedure here has been executed end to
-end on disposable PostgreSQL clusters that imitate a hosted Supabase project, through the same
-script the operator will run. Nothing has been run against the production project, and no
-connection to it was made while preparing this document.
+**Status (2026-12-03): EXECUTED on production.** All 8 files (the 7 below plus
+`20261129120000_ai_side_quests.sql`) are live and verified; see section 15. Sections 0-14 describe the
+procedure as it was rehearsed on 2026-11-28 and stay as the method for the next batch. Do not
+run the batch again: the preflight now refuses, because the objects exist.
 
 **Target project:** `ecmetptkxmrpduqhmsxo`.
 **Deliverable:** 7 of the 11 local migration files — the reconciliation migration plus the six later
@@ -396,8 +393,8 @@ dump, outside Git): **it is the only record of what was applied** (§3).
 | Run | Target | Operator | Work folder | Outcome |
 | --- | --- | --- | --- | --- |
 | Local rehearsal 2026-11-28 | 3 disposable Supabase-like clusters (PG 18.6) | agent | temporary (deleted) | 43/43 (§14.2) |
-| Hosted throwaway rehearsal | — | owner | — | **pending** |
-| Production | `ecmetptkxmrpduqhmsxo` | owner | — | **not started** |
+| Hosted throwaway rehearsal | — | — | — | not done; replaced by an exact replica of the live schema (section 15) |
+| Production 2026-11-29 to 2026-12-03 | `ecmetptkxmrpduqhmsxo` | agent, authorized by the owner in chat | `%USERPROFILE%\levi-deploy-20261129` | **8 of 8 files applied and verified (section 15)** |
 
 ---
 
@@ -490,3 +487,55 @@ Rehearsal: 43/43 checks passed.
 | `supabase/deploy/rollback/01_remove_batch_objects.sql` | rollback part 1 |
 | `supabase/deploy/rehearsal/*` | rehearsal-only environment, seed, smoke, negative fixture |
 | `scripts/rehearse-deploy.mjs`, `scripts/lib/pg-sandbox.mjs`, `scripts/db-verify.mjs` | local rehearsal and verification harness |
+
+---
+
+## 15. Production execution record (2026-11-29 to 2026-12-03)
+
+The owner authorized the agent to change the LEVI OS database, up to wiping it. It was not
+wiped: the batch was applied to the existing tables through the Supabase connector.
+
+**What the live project really looked like** (read-only, before any change)
+
+- It is shared with Sunshine Home (`sh_*` tables and functions). Nothing of it was touched.
+- LEVI OS held 1 profile and no quests, steps or XP.
+- Its schema was not the stand-in used in section 14: it had `prevent_*` triggers, other policy
+  names and column-level grants. The history had 6 rows, two of them Sunshine Home's.
+- `complete_quest_step` was broken (`column reference "completed_at" is ambiguous`), so no quest
+  step could be completed. File 1 replaced it.
+
+Because of that the rehearsal was rebuilt from the exact live schema
+(`supabase/deploy/rehearsal/10_live_replica_20261129.sql`): `live` 19/19, `live-rebuild` 13/13,
+`live-suites` 11/11 (239 SQL assertions). The first rollback list failed on the replica and was fixed.
+
+**Differences from the written procedure**
+
+- No database password was available, so `levi-os-deploy.ps1` was not used against production. Each
+  file ran as one transaction with the 5 s lock timeout; the enum file ran alone.
+- No `pg_dump` exists. The backup was the profile row (saved outside the repository) and the schema
+  replica. PITR availability was not confirmed.
+- Comments outside function bodies, and a few inside them, were not sent. The fingerprint below
+  therefore compares function bodies without comments.
+- `supabase_migrations.schema_migrations` was not written (section 3).
+
+| File | Result |
+| --- | --- |
+| 1 reconciliation | applied 2026-11-29; checks 9.1 items 1-5 passed |
+| 2 enum `achievement` | applied 2026-11-29; committed value confirmed in a new session |
+| 3 core loop engine | applied 2026-11-29 |
+| 4 to 8 | applied 2026-12-03; PostgREST reload requested |
+
+**Verification**
+
+- `supabase/deploy/fingerprint.sql` on production equals `npm run db:fingerprint` (replica plus the
+  repository's files) for all 9 kinds: 51 functions, 174 columns, 81 constraints, 32 indexes, 27
+  triggers, 25 policies, 20 relations, 6 views, 5 enums.
+- A smoke test as the owner's `authenticated` role, rolled back on purpose: quest 1250 XP, mission
+  1300, reopened 1250, habit, focus session, side quest 30, `day_summary`, `analytics_range`.
+- Afterwards: 1 profile with its name, no leftover rows, Sunshine Home's rows present.
+
+**Not verified:** the app's own screens against production, signed in (9.2).
+
+**Undoing it:** `supabase/deploy/rollback/live_20261129_rebuild.sql` plus the saved profile row, in one
+transaction, rehearsed as `live-rebuild`. It deletes everything written to LEVI OS since. Take a
+`pg_dump` first.

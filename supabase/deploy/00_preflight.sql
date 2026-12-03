@@ -39,7 +39,8 @@ begin
 
   -- 2. Premise: the batch has never been applied (S3).
   foreach v_text in array array['public.daily_missions','public.habits','public.habit_logs','public.achievements',
-                                'public.player_achievements','public.player_stats','public.focus_sessions','public.action_log'] loop
+                                'public.player_achievements','public.player_stats','public.focus_sessions','public.action_log',
+                                'public.side_quests','public.ai_preferences','public.ai_runs'] loop
     if to_regclass(v_text) is not null then
       failures := failures || format('S3: %s already exists, so part of the batch was applied before', v_text);
     end if;
@@ -48,13 +49,27 @@ begin
     failures := failures || 'S3: xp_source already contains ''achievement''; confirm the cause before deploying';
   end if;
 
-  -- 3. Migration history as audited: 4 rows (only where Supabase keeps it).
+  -- 3. Migration history: the 4 LEVI OS rows the audit recorded, no row for any
+  --    batch file, and (informational) rows other apps sharing the project added.
+  --    Read live 2026-11-29: the 4 LEVI rows plus sunshine_home_visitors and
+  --    sh_visit_calendar from Sunshine Home.
   if to_regclass('supabase_migrations.schema_migrations') is not null then
-    execute 'select count(*) from supabase_migrations.schema_migrations' into v_count;
+    execute $q$select count(*) from supabase_migrations.schema_migrations
+      where name in ('202609110001_initial_core','20260911055031_quest_engine','phase2_hardening','phase2_api_grants')$q$ into v_count;
     if v_count <> 4 then
-      failures := failures || format('S3/S5: supabase_migrations.schema_migrations has %s rows; the audit recorded 4', v_count);
+      failures := failures || format('S3/S5: %s of the 4 audited LEVI OS history rows are present', v_count);
     else
-      raise notice 'ok - migration history has the audited 4 rows';
+      raise notice 'ok - the 4 audited LEVI OS history rows are present';
+    end if;
+    execute $q$select string_agg(name, ', ') from supabase_migrations.schema_migrations
+      where name ~ '(quest_core_reconciliation|xp_source_achievement|core_loop_engine|plan_edit_grants|day_review_backfill|focus_sessions_and_ordering|action_history_and_analytics|ai_side_quests)'$q$ into v_text;
+    if v_text is not null then
+      failures := failures || format('S3: history already records batch migrations: %s', v_text);
+    end if;
+    execute $q$select string_agg(name, ', ' order by version) from supabase_migrations.schema_migrations
+      where name not in ('202609110001_initial_core','20260911055031_quest_engine','phase2_hardening','phase2_api_grants')$q$ into v_text;
+    if v_text is not null then
+      raise notice 'info - other history rows (other apps on this project, left alone): %', v_text;
     end if;
   else
     raise notice 'info - no supabase_migrations.schema_migrations table here (not a hosted project)';

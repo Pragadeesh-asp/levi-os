@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/missions", label: "Missions" },
   { href: "/habits", label: "Habits" },
   { href: "/quests", label: "Quests" },
+  { href: "/side-quests", label: "Side quests" },
   { href: "/focus", label: "Focus" },
   { href: "/review", label: "Day review" },
   { href: "/week", label: "Week" },
