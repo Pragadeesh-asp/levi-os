@@ -7,6 +7,7 @@ import { Badge, ConfigurationNotice, EmptyState, PageHeader, Panel, ProgressBar,
 import { describeAction, rate, sumDays, trendBars, XP_SOURCE_LABELS } from "@/lib/analytics";
 import { addDays, isoWeekday, toCalendarDate, toLocalTime } from "@/lib/dates";
 import { formatDuration } from "@/lib/focus";
+import { getJournalDays, getSubjects, getSubjectTotals } from "@/lib/growth-queries";
 import { LIST_KINDS, sortOpenItems } from "@/lib/lists";
 import { rupees, summarizeMonth } from "@/lib/money";
 import { getMoneyBudgets, getMoneyTotals, getOpenListItems } from "@/lib/money-queries";
@@ -68,7 +69,7 @@ export default async function DashboardPage() {
   );
 
   const momentumFrom = addDays(today, -13);
-  const [statsRow, missions, overdue, habits, todayLogs, quests, history, achievements, range, xpBySource, actions, totals, budgets, listItems] =
+  const [statsRow, missions, overdue, habits, todayLogs, quests, history, achievements, range, xpBySource, actions, totals, budgets, listItems, subjects, subjectTotals, journalToday] =
     await Promise.all([
       getPlayerStats(supabase),
       getMissionsForDate(supabase, today),
@@ -84,11 +85,15 @@ export default async function DashboardPage() {
       getMoneyTotals(supabase, today.slice(0, 7)),
       getMoneyBudgets(supabase),
       getOpenListItems(supabase),
+      getSubjects(supabase),
+      getSubjectTotals(supabase, today),
+      getJournalDays(supabase, [today]),
     ]);
 
   const stats = statsRow ?? EMPTY_STATS;
   const monthMoney = summarizeMonth(totals, budgets, today.slice(0, 7));
   const overLimit = monthMoney.categories.filter((row) => row.over);
+  const dueQuestions = subjects.reduce((sum, subject) => sum + (subject.archived_at ? 0 : (subjectTotals.get(subject.id)?.due ?? 0)), 0);
   const nextInLists = sortOpenItems(listItems).slice(0, 3);
   const counts = countByStatus(missions);
   const resolvedToday = counts.completed + counts.skipped;
@@ -253,6 +258,20 @@ export default async function DashboardPage() {
             <Link className="faint" href="/money">
               Open Money →
             </Link>
+          </div>
+        </Panel>
+        <Panel>
+          <div className="stack-sm">
+            <p className="stat-label">Small things for today</p>
+            <p>
+              <Link href="/journal">{journalToday.length ? "Journal written ✓" : "Write today's journal"}</Link>
+            </p>
+            <p>
+              <Link href="/learning">{dueQuestions ? `${dueQuestions} question${dueQuestions === 1 ? "" : "s"} to review` : "No questions due"}</Link>
+            </p>
+            <p>
+              <Link href="/places">Check in at a place</Link>
+            </p>
           </div>
         </Panel>
         <Panel>

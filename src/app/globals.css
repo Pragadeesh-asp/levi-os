@@ -299,6 +299,16 @@ code {
   .money-summary .stat-value { font-size: 1.3rem; overflow-wrap: anywhere; }
   .money-summary > :first-child .stat-value { font-size: 1.8rem; }
 }
+.moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.moods button { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border: var(--line-thin) solid var(--edge-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink-muted); font: 700 0.74rem var(--font); cursor: pointer; }
+.moods button span { font-size: 1.5rem; line-height: 1.2; }
+.moods button[aria-pressed="true"] { border-color: var(--ink); background: var(--accent-soft); color: var(--ink); box-shadow: var(--hard-sm); }
+.journal-text p { white-space: pre-line; overflow-wrap: anywhere; }
+
+.review-card { display: grid; justify-items: start; gap: 12px; padding: 18px; border: var(--line-thin) solid var(--ink); border-radius: var(--radius); background: var(--surface-raised); }
+.review-question { font-size: 1.2rem; font-weight: 800; white-space: pre-line; overflow-wrap: anywhere; }
+.review-answer { width: 100%; padding-top: 12px; border-top: 1px dashed var(--edge-strong); white-space: pre-line; overflow-wrap: anywhere; }
+
 .money-amount { flex: none; font-family: var(--font-display); font-weight: 800; font-variant-numeric: tabular-nums; }
 .money-amount.income { color: var(--success); }
 
@@ -369,6 +379,19 @@ code {
   box-shadow: var(--hard-sm);
   font-style: italic;
   font-weight: 800;
+}
+.sidebar .nav { gap: 1px; }
+.sidebar .nav-link { padding-block: 6px; }
+/* Laptops show about 600px of page: the whole menu still fits without scrolling. */
+@media (max-height: 860px) {
+  .sidebar { gap: 10px; padding-block: 14px; }
+  .sidebar .button:not(.tiny) { padding-block: 5px; }
+  .sidebar .nav-link { padding-block: 2px; }
+  .sidebar p { display: none; }
+}
+@media (max-height: 660px) {
+  .sidebar { gap: 8px; padding-block: 10px; }
+  .sidebar .nav-link { padding-block: 0; font-size: 0.88rem; }
 }
 .nav-link .nav-icon { flex: 0 0 auto; opacity: 0.85; }
 

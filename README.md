@@ -33,6 +33,11 @@ from it, and nothing is ever hard-coded or sampled.
 - **Day review** (`/review?date=`) — a read-only record of one finished day: XP recorded,
   missions by status, habits logged vs expected, focus sessions, achievements unlocked, the
   seven days ending on that date, and the events the action history recorded that day.
+- **Places** (`/places`) — tap when you are at church, the library, the gym; weekly goals and weeks in a row.
+  Location is optional, asked for only on a button press, and never tracked.
+- **Journal** (`/journal`) — one entry a day with a mood; looks back, and shows which habits go with better days.
+  Private: never sent to the AI. Two devices writing the same day never overwrite each other.
+- **Learning** (`/learning`) — subjects, study time, and questions that come back after growing gaps.
 - **Money** (`/money`) — spending and income in rupees, monthly limits per category, savings goals with a
   monthly plan. Typed in by hand; never sent to the AI.
 - **Lists** (`/lists`) — to buy, to watch and to read. Buying can record the spending; finishing a book

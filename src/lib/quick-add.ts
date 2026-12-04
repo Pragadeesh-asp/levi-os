@@ -1,4 +1,5 @@
 import { addDays, isoWeekday } from "./dates";
+import { parseMinutes } from "./growth";
 import { MAX_AMOUNT_MINOR } from "./money";
 
 /**
@@ -8,7 +9,7 @@ import { MAX_AMOUNT_MINOR } from "./money";
  * is saved, and the person can change the kind. The server reads the line again with the
  * same function, so what was shown is what is saved.
  */
-export const QUICK_KINDS = ["expense", "income", "saving", "buy", "watch", "read", "mission"] as const;
+export const QUICK_KINDS = ["expense", "income", "saving", "buy", "watch", "read", "visit", "journal", "study", "mission"] as const;
 export type QuickKind = (typeof QUICK_KINDS)[number];
 
 export const QUICK_LABELS: Record<QuickKind, string> = {
@@ -18,6 +19,9 @@ export const QUICK_LABELS: Record<QuickKind, string> = {
   buy: "To buy",
   watch: "To watch",
   read: "To read",
+  visit: "Visit",
+  journal: "Journal",
+  study: "Studied",
   mission: "Mission",
 };
 
@@ -28,6 +32,10 @@ export interface QuickAdd {
   amountMinor: number | null;
   date: string;
   category: string;
+  /** Which part of the day's journal a line belongs to. */
+  field: "grateful" | "learned" | "body";
+  /** Study time. */
+  minutes: number | null;
 }
 
 const NUMBER = String.raw`(\d[\d,]*(?:\.\d{1,2})?)\s*(k|lakhs?|lacs?|l)?`;
@@ -110,7 +118,16 @@ const tidy = (text: string) =>
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const categoryOf = (text: string, words: [string, RegExp][]) => words.find(([, pattern]) => pattern.test(text))?.[0] ?? "other";
 
+const VISITING = /^(?:(?:i'?m|i am)\s+)?(?:at|went to|visited|visiting)\s+(?=\D)/i;
+const GRATEFUL = /^(?:i'?m\s+|i am\s+|feeling\s+)?(?:grateful|thankful)\s+(?:for|that|to)\s+|^thank god for\s+/i;
+const LEARNED = /^(?:today\s+)?(?:i\s+)?(?:learned|learnt|til)\b:?\s+(?:that\s+|about\s+)?/i;
+const DIARY = /^(?:journal|diary|dear diary)\b[:,]?\s+/i;
+const STUDIED = /^studied\s+/i;
+const STUDY_TIME = /(?:^|\s)(?:for\s+)?((?:\d{1,2}\s*(?:h|hrs?|hours?)\s*)?\d{1,3}\s*(?:m|mins?|minutes?)|\d{1,2}(?:\.\d{1,2})?\s*(?:h|hrs?|hours?))(?=\s|$)/i;
+
 function detect(text: string): QuickKind {
+  if (VISITING.test(text)) return "visit";
+  if (STUDIED.test(text)) return "study";
   if (/^buy\s/i.test(text)) return "buy";
   if (/^watch\s/i.test(text)) return "watch";
   if (/^read\s/i.test(text)) return "read";
@@ -140,8 +157,9 @@ export function parseQuickAdd(input: string, today: string, chosen?: QuickKind |
   if (!line) return null;
   const dayMatch = DAY_AT_END.exec(line);
   const undated = dayMatch ? line.slice(0, dayMatch.index).trim() : line;
-  const kind = chosen ?? detect(undated || line);
-  const base: QuickAdd = { kind, text: "", amountMinor: null, date: today, category: "other" };
+  const journal = GRATEFUL.test(line) || LEARNED.test(line) || DIARY.test(line);
+  const kind = chosen ?? (journal ? "journal" : detect(undated || line));
+  const base: QuickAdd = { kind, text: "", amountMinor: null, date: today, category: "other", field: "body", minutes: null };
 
   if (kind === "buy" || kind === "watch" || kind === "read") {
     // Days stay in the title here: "watch Freaky Friday" is a film, not a plan for Friday.
@@ -159,6 +177,22 @@ export function parseQuickAdd(input: string, today: string, chosen?: QuickKind |
     return { ...base, text: capital(title.trim()) };
   }
 
+  // These have happened, so a day name means the last one.
+  const happened = dayMatch && undated ? resolveDay(dayMatch[1], today, true) : today;
+  const pastDate = happened > today ? today : happened;
+  if (kind === "visit") return { ...base, text: (undated || line).replace(VISITING, "").replace(/^the\s+/i, ""), date: pastDate };
+  if (kind === "study") {
+    const time = STUDY_TIME.exec(undated);
+    const subject = (time ? undated.replace(time[0], " ") : undated).replace(STUDIED, "").replace(/\s+/g, " ").trim();
+    return { ...base, text: subject.replace(/\s+for$/i, ""), minutes: time ? parseMinutes(time[1]) : null, date: pastDate };
+  }
+  if (kind === "journal") {
+    const field = GRATEFUL.test(line) ? "grateful" : LEARNED.test(line) ? "learned" : "body";
+    // Days stay in the sentence: "grateful for today" means today.
+    const text = line.replace(field === "grateful" ? GRATEFUL : field === "learned" ? LEARNED : DIARY, "");
+    return { ...base, text: capital(text), field };
+  }
+
   if (kind === "mission") {
     const title = undated.replace(/^(?:mission|task|todo|to-?do)\s*:?\s*/i, "");
     return { ...base, text: capital(title || line), date: dayMatch && undated ? resolveDay(dayMatch[1], today, false) : today };
@@ -171,7 +205,7 @@ export function parseQuickAdd(input: string, today: string, chosen?: QuickKind |
   // Money in the future has not happened yet, so "tomorrow" is recorded as today.
   const date = dayMatch ? resolveDay(dayMatch[1], today, true) : today;
   return {
-    kind,
+    ...base,
     text,
     amountMinor: found?.amountMinor ?? null,
     date: date > today ? today : date,

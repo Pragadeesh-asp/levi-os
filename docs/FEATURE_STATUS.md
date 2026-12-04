@@ -21,6 +21,7 @@ _Last verified: 2026-10-18. Commands: `npm run lint` · `npm run typecheck` · `
 | Owner-only access | ✅ | `OWNER_ID` and optional `LEVI_OWNER_EMAIL` in `src/lib/sign-in.ts`, checked by every page and action |
 | Money, savings goals | ✅ | `supabase/migrations/20261204120000_money_and_lists.sql`, `src/lib/money.ts`, `/money`; 45 SQL assertions shared with Lists |
 | Lists (buy, watch, read) | ✅ | `src/lib/lists.ts`, `/lists`; XP only through `finish_list_item()` |
+| Places, Journal, Learning | ✅ | `supabase/migrations/20261205090000_places_journal_learning.sql`, `src/lib/growth.ts`, `/places`, `/journal`, `/learning`; `supabase/tests/15_places_journal_learning.sql`. Location not yet tried on a real phone |
 | Quick add | ✅ | `src/lib/quick-add.ts` (33 tests); the server reads the line again, the browser only previews it |
 | Installable on all platforms | ✅ | `src/app/manifest.ts`, `public/sw.js`, bottom bar on phones; see `docs/ONLINE.md`. Not yet installed on a real phone |
 | Download my data | ✅ | `/settings/export`, `src/lib/export.ts` |

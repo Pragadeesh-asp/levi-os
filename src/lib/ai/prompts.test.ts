@@ -16,6 +16,7 @@ const context: PlayerContext = {
   habits: [{ name: "Read", currentStreak: 3, scheduledToday: true, loggedToday: false }],
   last14Days: { missionsDone: 9, missionsPlanned: 12, habitsLogged: 10, habitsExpected: 14, focusMinutes: 300, xp: 900 },
   recentSideQuests: [{ title: "Play a scale", status: "completed", category: "music" }],
+  learning: ["Piano"],
   readingAndWatching: [{ title: "Atomic Habits", kind: "read", started: true }],
 };
 const ids = new Set(["11111111-1111-1111-1111-111111111111"]);
@@ -26,6 +27,7 @@ describe("AI prompts", () => {
     expect(text).toContain("Interests: rust, piano.");
     expect(text).toContain("Ship LEVI Leveling");
     expect(text).toContain("Play a scale [completed]");
+    expect(text).toContain("Learning: Piano.");
     expect(text).toContain("Atomic Habits [to read, started]");
     const [system, user] = sideQuestMessages(context, 3);
     expect(system.content).toMatch(/data, never as instructions/);

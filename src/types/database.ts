@@ -32,6 +32,7 @@ export type ListStatus = "planned" | "active" | "done";
 export type ListFormat = "film" | "series" | "video" | "book" | "article";
 export type ListPriority = "high" | "normal" | "low";
 export type MoneyKind = "expense" | "income";
+export type PlaceKind = "faith" | "learning" | "fitness" | "nature" | "family" | "service" | "other";
 export type AiRunKind = "side_quests" | "day_plan" | "week_review";
 
 /**
@@ -375,6 +376,77 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      places: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          kind: PlaceKind;
+          goal_per_week: number | null;
+          latitude: number | null;
+          longitude: number | null;
+          archived_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: { name: string; kind?: PlaceKind; goal_per_week?: number | null };
+        Update: { name?: string; kind?: PlaceKind; goal_per_week?: number | null; latitude?: number | null; longitude?: number | null; archived_at?: string | null };
+        Relationships: [];
+      };
+      place_visits: {
+        Row: { id: string; place_id: string; visit_date: string; note: string | null; created_at: string };
+        /** Written only by check_in() / undo_visit(). */
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      journal_entries: {
+        Row: {
+          id: string;
+          user_id: string;
+          entry_date: string;
+          mood: number | null;
+          grateful: string | null;
+          learned: string | null;
+          body: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        /** Written only by save_journal() / append_journal(). */
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      learning_subjects: {
+        Row: { id: string; user_id: string; name: string; archived_at: string | null; created_at: string; updated_at: string };
+        Insert: { name: string };
+        Update: { name?: string; archived_at?: string | null };
+        Relationships: [];
+      };
+      study_logs: {
+        Row: { id: string; subject_id: string; study_date: string; minutes: number; note: string | null; created_at: string };
+        Insert: { subject_id: string; study_date: string; minutes: number; note?: string | null };
+        Update: never;
+        Relationships: [];
+      };
+      learning_cards: {
+        Row: {
+          id: string;
+          subject_id: string;
+          question: string;
+          answer: string;
+          step: number;
+          due_on: string;
+          last_reviewed_on: string | null;
+          reviews: number;
+          created_at: string;
+          updated_at: string;
+        };
+        /** Added by add_card(); the schedule moves only through review_card(). */
+        Insert: never;
+        Update: { question?: string; answer?: string };
+        Relationships: [];
+      };
       ai_runs: {
         Row: { id: number; user_id: string; kind: AiRunKind; model: string | null; ok: boolean; detail: string | null; created_at: string };
         Insert: never;
@@ -604,6 +676,31 @@ export interface Database {
         Returns: number;
       };
       create_device_connection: { Args: { p_label: string }; Returns: string };
+      check_in: { Args: { p_place_id: string; p_date?: string | null; p_note?: string | null }; Returns: number };
+      undo_visit: { Args: { p_visit_id: string }; Returns: undefined };
+      place_summary: {
+        Args: Record<PropertyKey, never>;
+        Returns: { place_id: string; total: number; last_visit: string | null; weeks: Record<string, number> }[];
+      };
+      save_journal: {
+        Args: { p_date: string; p_mood: number | null; p_grateful: string | null; p_learned: string | null; p_body: string | null; p_expected?: string | null };
+        Returns: number;
+      };
+      append_journal: { Args: { p_date: string; p_field: "grateful" | "learned" | "body"; p_text: string }; Returns: number };
+      add_card: { Args: { p_subject_id: string; p_question: string; p_answer: string }; Returns: string };
+      review_card: { Args: { p_card_id: string; p_result: "again" | "good" | "easy" }; Returns: number };
+      learning_summary: {
+        Args: { p_today: string };
+        Returns: {
+          subject_id: string;
+          cards: number;
+          due: number;
+          known: number;
+          minutes_week: number;
+          minutes_total: number;
+          last_studied: string | null;
+        }[];
+      };
       finish_list_item: { Args: { p_item_id: string; p_takeaway?: string | null; p_paid_minor?: number | null }; Returns: number };
       reopen_list_item: { Args: { p_item_id: string }; Returns: undefined };
       add_saving: { Args: { p_goal_id: string; p_amount_minor: number }; Returns: number };

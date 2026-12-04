@@ -22,6 +22,12 @@ export const EXPORT_TABLES = {
   money_budgets: ["category"],
   savings_goals: ["id"],
   savings_deposits: ["id"],
+  places: ["id"],
+  place_visits: ["id"],
+  journal_entries: ["id"],
+  learning_subjects: ["id"],
+  study_logs: ["id"],
+  learning_cards: ["id"],
 } as const satisfies Partial<Record<Table, readonly string[]>>;
 
 export const EXPORT_PAGE = 1000;
