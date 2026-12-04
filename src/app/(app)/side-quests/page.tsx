@@ -92,7 +92,7 @@ export default async function SideQuestsPage() {
       ) : null}
 
       <Panel>
-        <div className="row" style={{ justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+        <div className="row" style={{ justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
           <h2>{open.length ? `${open.length} open` : "Nothing open"}</h2>
           {aiReady ? (
             <ActionForm action={suggestSideQuests} submitLabel="Suggest side quests" pendingLabel="Asking the AI…" submitClassName="button">
