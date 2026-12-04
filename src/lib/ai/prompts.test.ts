@@ -73,7 +73,8 @@ describe("parsing the model's answer", () => {
       { title: "Review PR", priority: "high", estimate_minutes: null, why: "" },
     ]);
     expect(parseWeekReview('{"went_well":"Shipped","slipped":"Sleep","next_week":["A","B","C","D"]}').nextWeek).toEqual(["A", "B", "C"]);
-    expect(() => parseWeekReview("{}")).toThrow(/empty/);
+    expect(() => parseWeekReview('{"next_week":[]}')).toThrow(/empty/);
+    expect(() => parseWeekReview("{}")).toThrow(/incomplete/);
   });
 });
 
