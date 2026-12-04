@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { syncAchievements } from "@/lib/queries";
+import { isAllowedEmail } from "@/lib/sign-in";
 
 /** Every write in LEVI Leveling is scoped to the signed-in user; RLS enforces it again. */
 export async function requireUser() {
@@ -10,6 +11,7 @@ export async function requireUser() {
     error,
   } = await supabase.auth.getUser();
   if (error || !user) throw new Error("Your session has expired. Sign in again to save changes.");
+  if (!isAllowedEmail(user.email)) throw new Error("This account can't use this LEVI Leveling.");
   return { supabase, userId: user.id };
 }
 

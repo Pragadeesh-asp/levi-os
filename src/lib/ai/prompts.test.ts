@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeAiFailure, getAiConfig } from "./client";
+import { aiSetupHint, describeAiFailure, getAiConfig, isLocalAi } from "./client";
 import { describeContext, extractJson, parseDayPlan, parseSideQuests, parseWeekReview, sideQuestMessages, type PlayerContext } from "./prompts";
 
 const context: PlayerContext = {
@@ -83,5 +83,14 @@ describe("FreeLLMAPI client helpers", () => {
     expect(describeAiFailure(429, '{"error":{"code":"quota_exceeded"}}')).toMatch(/monthly quota/);
     expect(describeAiFailure(429, "")).toMatch(/busy/);
     expect(describeAiFailure(503, "")).toMatch(/failed to answer/);
+  });
+
+  it("never points an online copy at the PC", () => {
+    expect(getAiConfig({ VERCEL: "1", FREELLMAPI_API_KEY: "k" })).toBeNull();
+    expect(getAiConfig({ VERCEL: "1", FREELLMAPI_API_KEY: "k", FREELLMAPI_BASE_URL: "https://ai.example.test/v1" })?.baseUrl).toBe("https://ai.example.test/v1");
+    expect(isLocalAi("http://localhost:3001/v1")).toBe(true);
+    expect(isLocalAi("https://localhost.example.test/v1")).toBe(false);
+    for (const status of [400, 401, 429, 500]) expect(describeAiFailure(status, "", false)).not.toMatch(/FreeLLMAPI\b/);
+    expect(aiSetupHint({ VERCEL: "1" })).toMatch(/hosting settings/);
   });
 });

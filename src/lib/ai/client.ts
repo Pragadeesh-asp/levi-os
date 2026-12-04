@@ -7,6 +7,9 @@
  *   FREELLMAPI_BASE_URL  default http://localhost:3001/v1
  *   FREELLMAPI_MODEL     default "auto" (FreeLLMAPI picks and fails over across providers)
  *
+ * Online, FreeLLMAPI on the PC is out of reach. Any other OpenAI-compatible service works
+ * there with the same three variables: its key, its base URL and one of its model names.
+ *
  * Only ever imported by server actions and server components.
  */
 
@@ -19,9 +22,24 @@ export interface AiConfig {
 export function getAiConfig(env: Record<string, string | undefined> = process.env): AiConfig | null {
   const apiKey = env.FREELLMAPI_API_KEY?.trim();
   if (!apiKey) return null;
-  const baseUrl = (env.FREELLMAPI_BASE_URL?.trim() || "http://localhost:3001/v1").replace(/\/+$/, "");
+  const configured = env.FREELLMAPI_BASE_URL?.trim();
+  // A hosted copy has no FreeLLMAPI of its own on localhost.
+  if (!configured && env.VERCEL) return null;
+  const baseUrl = (configured || "http://localhost:3001/v1").replace(/\/+$/, "");
   const model = env.FREELLMAPI_MODEL?.trim() || "auto";
   return { baseUrl, apiKey, model };
+}
+
+/** True when the AI is FreeLLMAPI on this computer rather than an online service. */
+export function isLocalAi(baseUrl: string): boolean {
+  return /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(baseUrl);
+}
+
+/** What to do when AI is off, for where this copy runs. */
+export function aiSetupHint(env: Record<string, string | undefined> = process.env): string {
+  return env.VERCEL
+    ? "AI is off online. Add FREELLMAPI_API_KEY, FREELLMAPI_BASE_URL and FREELLMAPI_MODEL for an online AI service in the hosting settings."
+    : "Open the FreeLLMAPI app, copy its unified key (Keys → Unified API key), add FREELLMAPI_API_KEY=… to LEVI Leveling's .env.local, and restart LEVI Leveling.";
 }
 
 export function isAiConfigured(): boolean {
@@ -43,7 +61,13 @@ export interface ChatResult {
 export class AiError extends Error {}
 
 /** Turns an HTTP failure from FreeLLMAPI into a message the player can act on. */
-export function describeAiFailure(status: number, body: string): string {
+export function describeAiFailure(status: number, body: string, local = true): string {
+  if (!local) {
+    if (status === 401 || status === 403) return "The AI service rejected the key. Check FREELLMAPI_API_KEY in the hosting settings.";
+    if (status === 429) return "The AI service's limit is used up for now. Try again later.";
+    if (status === 400 || status === 404) return "The AI service refused the request. Check FREELLMAPI_MODEL and FREELLMAPI_BASE_URL.";
+    return status >= 500 ? "The AI service failed to answer. Try again shortly." : `The AI service answered with HTTP ${status}.`;
+  }
   let code = "";
   try {
     code = (JSON.parse(body) as { error?: { code?: string } }).error?.code ?? "";
@@ -63,7 +87,7 @@ export async function chat(
   options: { maxTokens?: number; temperature?: number; timeoutMs?: number; fetchImpl?: typeof fetch } = {},
 ): Promise<ChatResult> {
   const config = getAiConfig();
-  if (!config) throw new AiError("AI is not set up. Add FREELLMAPI_API_KEY to .env.local and restart LEVI Leveling.");
+  if (!config) throw new AiError(`AI is not set up. ${aiSetupHint()}`);
   const doFetch = options.fetchImpl ?? fetch;
   let response: Response;
   try {
@@ -82,10 +106,14 @@ export async function chat(
   } catch (error) {
     const name = error instanceof Error ? error.name : "";
     if (name === "TimeoutError" || name === "AbortError") throw new AiError("The AI took too long to answer. Try again.");
-    throw new AiError("Could not reach FreeLLMAPI. Open the FreeLLMAPI app (it serves http://localhost:3001) and try again.");
+    throw new AiError(
+      isLocalAi(config.baseUrl)
+        ? "Could not reach FreeLLMAPI. Open the FreeLLMAPI app (it serves http://localhost:3001) and try again."
+        : "Could not reach the AI service. Try again shortly.",
+    );
   }
   const text = await response.text();
-  if (!response.ok) throw new AiError(describeAiFailure(response.status, text));
+  if (!response.ok) throw new AiError(describeAiFailure(response.status, text, isLocalAi(config.baseUrl)));
   let content = "";
   let model = "";
   try {
@@ -93,7 +121,7 @@ export async function chat(
     content = body.choices?.[0]?.message?.content ?? "";
     model = body.model ?? "";
   } catch {
-    throw new AiError("FreeLLMAPI returned something that is not JSON.");
+    throw new AiError("The AI returned something that is not JSON.");
   }
   if (!content.trim()) throw new AiError("The AI returned an empty answer. Try again.");
   return { content, model: response.headers.get("x-routed-via") ?? (model || config.model) };

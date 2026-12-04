@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { callbackProblem, signInProblemFromCode, type SignInProblem } from "@/lib/auth-callback";
+import { isAllowedEmail } from "@/lib/sign-in";
 import { createClient } from "@/lib/supabase/server";
 
 function toLogin(origin: string, problem: SignInProblem) {
@@ -20,8 +21,13 @@ export async function GET(request: Request) {
 
   const code = url.searchParams.get("code");
   if (code) {
-    const { error } = await (await createClient()).auth.exchangeCodeForSession(code);
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) return toLogin(url.origin, signInProblemFromCode(error.code));
+    if (!isAllowedEmail(data.user.email)) {
+      await supabase.auth.signOut({ scope: "local" });
+      return toLogin(url.origin, "not_allowed");
+    }
   }
   return NextResponse.redirect(new URL("/dashboard", url.origin));
 }

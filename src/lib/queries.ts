@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { AnalyticsDay } from "@/lib/analytics";
 import { toCalendarDate } from "@/lib/dates";
+import { isAllowedEmail } from "@/lib/sign-in";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables, Views } from "@/types/database";
 
@@ -55,7 +56,7 @@ export const getSessionContext = cache(async (now: Date = new Date()): Promise<S
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return null;
+  if (!user || !isAllowedEmail(user.email)) return null;
 
   const { data: profile } = await supabase
     .from("profiles")

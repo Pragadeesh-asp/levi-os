@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/ActionForm";
 import { Badge, ConfigurationNotice, EmptyState, Field, PageHeader, Panel, SignedOutState } from "@/components/ui";
 import { getAiPreferences, getSideQuests } from "@/lib/ai/context";
-import { isAiConfigured } from "@/lib/ai/client";
+import { aiSetupHint, isAiConfigured } from "@/lib/ai/client";
 import { getSessionContext, isSupabaseConfigured } from "@/lib/queries";
 import type { Tables } from "@/types/database";
 import { acceptSideQuest, completeSideQuest, declineSideQuest, suggestSideQuests } from "./actions";
@@ -78,7 +78,7 @@ export default async function SideQuestsPage() {
         <Panel>
           <EmptyState
             title="AI is not set up yet"
-            description="Open the FreeLLMAPI app, copy its unified key (Keys → Unified API key), add FREELLMAPI_API_KEY=… to LEVI Leveling's .env.local, and restart LEVI Leveling."
+            description={aiSetupHint()}
           />
         </Panel>
       ) : null}

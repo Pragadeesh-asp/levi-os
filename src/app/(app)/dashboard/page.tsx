@@ -153,7 +153,7 @@ export default async function DashboardPage() {
                 {quest.title} · +{quest.xp_reward} XP
               </p>
             ))}
-            {aiReady ? <AutoSideQuests today={today} /> : <p className="faint">Add FREELLMAPI_API_KEY to .env.local (see Side quests).</p>}
+            {aiReady ? <AutoSideQuests today={today} /> : <p className="faint">See Side quests for how.</p>}
           </div>
           <Link className="button secondary" href="/side-quests">
             Side quests
