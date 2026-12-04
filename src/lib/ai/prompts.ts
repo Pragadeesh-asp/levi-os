@@ -20,6 +20,8 @@ export interface PlayerContext {
   last14Days: { missionsDone: number; missionsPlanned: number; habitsLogged: number; habitsExpected: number; focusMinutes: number; xp: number };
   recentSideQuests: { title: string; status: string; category: string }[];
   /** What they mean to read and watch. Never anything about money. */
+  /** Subjects they study. Their journal and places are never sent. */
+  learning: string[];
   readingAndWatching: { title: string; kind: "read" | "watch"; started: boolean }[];
 }
 
@@ -62,6 +64,7 @@ export function describeContext(c: PlayerContext): string {
   lines.push(c.habits.length
     ? `Habits: ${c.habits.slice(0, 12).map((h) => `${clip(h.name, 40)} (streak ${h.currentStreak}${h.scheduledToday ? (h.loggedToday ? ", done today" : ", due today") : ""})`).join("; ")}.`
     : "Habits: none yet.");
+  if (c.learning.length) lines.push(`Learning: ${c.learning.slice(0, 10).map((name) => clip(name, 60)).join(", ")}.`);
   if (c.readingAndWatching.length) {
     lines.push(`Their reading and watching list: ${c.readingAndWatching.slice(0, 10).map((i) => `${clip(i.title, 60)} [to ${i.kind}${i.started ? ", started" : ""}]`).join("; ")}.`);
   }

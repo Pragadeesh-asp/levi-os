@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { quickAdd } from "@/app/(app)/quick-add/actions";
 import type { ActionResult } from "@/lib/action-result";
+import { formatMinutes } from "@/lib/growth";
 import { rupees } from "@/lib/money";
 import { parseQuickAdd, QUICK_KINDS, QUICK_LABELS, type QuickAdd as Parsed, type QuickKind } from "@/lib/quick-add";
 import { reward } from "@/lib/reward";
@@ -20,9 +21,11 @@ export function QuickAddButton({ className, children }: { className?: string; ch
 
 function describe(item: Parsed, today: string): string {
   const money = item.kind === "expense" || item.kind === "income" || item.kind === "saving";
+  if (item.kind === "journal") return `${item.field === "grateful" ? "grateful for" : item.field === "learned" ? "learned" : "today"} · ${item.text}`;
   const parts = [item.amountMinor ? rupees(item.amountMinor) : money ? "no amount yet" : null, item.text || null];
   if (item.kind === "expense" || item.kind === "income") parts.push(item.category);
-  if (item.kind === "expense" || item.kind === "income" || item.kind === "mission") parts.push(item.date === today ? "today" : item.date);
+  if (item.kind === "study") parts.push(item.minutes ? formatMinutes(item.minutes) : "how long?");
+  if (item.kind !== "saving" && item.kind !== "buy" && item.kind !== "watch" && item.kind !== "read") parts.push(item.date === today ? "today" : item.date);
   return parts.filter(Boolean).join(" · ");
 }
 
@@ -110,7 +113,7 @@ export function QuickAdd({ today }: { today: string }) {
           ))}
         </div>
         <p id="quick-result" className="muted" aria-live="polite">
-          {item ? `${QUICK_LABELS[item.kind]}: ${describe(item, today)}` : "Try “read Atomic Habits”, “save 500 for laptop” or “call mom tomorrow”."}
+          {item ? `${QUICK_LABELS[item.kind]}: ${describe(item, today)}` : "Try “read Atomic Habits”, “at church”, “grateful for family”, “studied rust 45 min” or “call mom tomorrow”."}
         </p>
         <button className="button" type="submit" disabled={pending || !item}>
           {pending ? "Adding…" : "Add"}
