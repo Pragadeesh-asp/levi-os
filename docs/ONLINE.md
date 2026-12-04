@@ -24,13 +24,21 @@ AI suggestions send your interests, quests, missions, habits and recent days to 
    `http://localhost:3000/auth/callback` for the PC.
 2. **Sign In / Providers:** turn off "Allow new users to sign up" once your own account exists.
    Sunshine Home does not use Supabase Auth, so this does not affect it.
-3. Optional, **Email Templates → Magic Link:** add `{{ .Token }}` so the email also shows a code to type.
+3. **Email Templates → Magic Link:** the app asks for a code, so the email must contain one. Subject
+   `Your LEVI Leveling code: {{ .Token }}`, body:
+
+   ```html
+   <h2>Your sign-in code</h2>
+   <p style="font-size:32px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
+   <p>Type it into LEVI Leveling. If you did not ask for it, ignore this email.</p>
+   ```
+
+   No link on purpose: a link and its code share one use, and mail scanners open links.
 
 ## Signing in on each device
 
-- **Browser:** email link, or password.
-- **Installed on iPhone or iPad:** password, or copy the link from the email and paste it into the
-  app. Email links open in Safari, whose sign-in the installed app cannot see.
+- **Any device:** the code from the email, or your password.
+- **Installed on iPhone or iPad:** the code or your password. Email links open in Safari, whose sign-in the installed app cannot see.
 - Set the password in Settings after the first sign-in. Supabase's built-in mail service sends only
   a few emails an hour, so a password is the quick way to set up several devices.
 

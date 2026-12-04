@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
-import { config, proxy } from "./proxy";
+import { config, mainAddress, proxy } from "./proxy";
 
 type MockCookie = { name: string; value: string; options?: Record<string, unknown> };
 
@@ -124,6 +124,25 @@ describe("proxy session refresh", () => {
     );
 
     expect(setCookieHeaderText(response)).toMatch(/sb-test-auth-token\.1=.*max-age=0/i);
+  });
+});
+
+describe("mainAddress", () => {
+  const env = { VERCEL_ENV: "production", VERCEL_PROJECT_PRODUCTION_URL: "app.example.test" };
+  const url = new URL("https://app-extra.example.test/login?problem=link_expired");
+
+  it("sends a production deployment's extra addresses to the main one, path and query kept", () => {
+    expect(mainAddress(url, "app-extra.example.test", env)?.href).toBe("https://app.example.test/login?problem=link_expired");
+  });
+
+  it("leaves the main address, previews and the PC alone", () => {
+    expect(mainAddress(url, "app.example.test", env)).toBeNull();
+    expect(mainAddress(url, "app-extra.example.test", { ...env, VERCEL_ENV: "preview" })).toBeNull();
+    expect(mainAddress(new URL("http://localhost:3000/login"), "localhost:3000", {})).toBeNull();
+  });
+
+  it("never leaves the site for a path that looks like another address", () => {
+    expect(mainAddress(new URL("https://x.test//evil.test/a"), "x.test", env)?.host).toBe("app.example.test");
   });
 });
 
