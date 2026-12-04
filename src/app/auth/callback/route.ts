@@ -10,7 +10,7 @@ function toLogin(origin: string, problem: SignInProblem) {
 }
 
 /**
- * Magic-link landing point. A successful exchange goes to the dashboard; a rejected or
+ * Magic-link landing point. A successful exchange goes to the new-password form; a rejected or
  * failed link goes back to `/login` with a reason instead of failing silently.
  */
 export async function GET(request: Request) {
@@ -29,5 +29,6 @@ export async function GET(request: Request) {
       return toLogin(url.origin, "not_allowed");
     }
   }
-  return NextResponse.redirect(new URL("/dashboard", url.origin));
+  // Links are only sent for a forgotten password, so the next step is choosing a new one.
+  return NextResponse.redirect(new URL("/settings#password", url.origin));
 }

@@ -151,8 +151,8 @@ export default async function SettingsPage() {
           <p className="eyebrow">Sign-in</p>
           <h2>Set a password</h2>
           <p className="muted">
-            Optional, and the easiest way to sign in on several devices. Email links keep working. Setting it again
-            replaces the old one.
+            This is how you sign in on every device. Setting it again replaces the old one, and you don&apos;t need the
+            old one to do it. Devices that are signed in stay signed in.
           </p>
           <ActionForm action={savePassword} submitLabel="Save password">
             <div className="field-row">
