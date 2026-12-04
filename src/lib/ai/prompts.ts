@@ -124,16 +124,12 @@ export function weekReviewMessages(c: PlayerContext, week: string): ChatMessage[
   ];
 }
 
-/** Extracts the first JSON object from model text (tolerates fences and chatter). */
-export function extractJson(text: string): unknown {
-  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const source = fenced ? fenced[1] : text;
-  const start = source.indexOf("{");
-  if (start < 0) throw new Error("The AI's answer had no JSON in it.");
+/** The end of the JSON object that opens at `start`, or -1 when it never closes. */
+function objectEnd(text: string, start: number): number {
   let depth = 0;
   let inString = false;
-  for (let i = start; i < source.length; i += 1) {
-    const ch = source[i];
+  for (let i = start; i < text.length; i += 1) {
+    const ch = text[i];
     if (inString) {
       if (ch === "\\") i += 1;
       else if (ch === '"') inString = false;
@@ -141,12 +137,35 @@ export function extractJson(text: string): unknown {
     }
     if (ch === '"') inString = true;
     else if (ch === "{") depth += 1;
-    else if (ch === "}") {
-      depth -= 1;
-      if (depth === 0) return JSON.parse(source.slice(start, i + 1));
-    }
+    else if (ch === "}" && --depth === 0) return i;
   }
-  throw new Error("The AI's answer had incomplete JSON.");
+  return -1;
+}
+
+/**
+ * Finds the answer in model text: the last JSON object that has `key`. Models add fences,
+ * think out loud, or repeat the requested shape ({"missions":[...]}) before answering.
+ */
+export function extractJson(text: string, key: string): Record<string, unknown> {
+  const source = text.slice(-60_000);
+  let found: Record<string, unknown> | null = null;
+  let braces = 0;
+  for (let start = source.indexOf("{"); start >= 0 && braces < 400; braces += 1) {
+    const end = objectEnd(source, start);
+    let next = start + 1;
+    if (end > start) {
+      try {
+        const value = JSON.parse(source.slice(start, end + 1)) as Record<string, unknown>;
+        if (key in value) found = value;
+        next = end + 1;
+      } catch {
+        // Not JSON: an answer may still start inside or after it.
+      }
+    }
+    start = source.indexOf("{", next);
+  }
+  if (found) return found;
+  throw new Error(braces ? "The AI's answer was incomplete. Try again." : "The AI did not answer in a usable form. Try again.");
 }
 
 const str = (value: unknown, max: number): string | null => {
@@ -160,7 +179,7 @@ const minutes = (value: unknown, lo: number, hi: number): number | null => {
 };
 
 export function parseSideQuests(text: string, validQuestIds: ReadonlySet<string>): SideQuestOffer[] {
-  const data = extractJson(text) as { side_quests?: unknown };
+  const data = extractJson(text, "side_quests");
   const list = Array.isArray(data?.side_quests) ? data.side_quests : [];
   const seen = new Set<string>();
   const offers: SideQuestOffer[] = [];
@@ -189,7 +208,7 @@ export function parseSideQuests(text: string, validQuestIds: ReadonlySet<string>
 }
 
 export function parseDayPlan(text: string): DayPlanItem[] {
-  const data = extractJson(text) as { missions?: unknown };
+  const data = extractJson(text, "missions");
   const list = Array.isArray(data?.missions) ? data.missions : [];
   const items: DayPlanItem[] = [];
   for (const raw of list) {
@@ -212,7 +231,7 @@ export interface WeekReview {
 }
 
 export function parseWeekReview(text: string): WeekReview {
-  const data = extractJson(text) as Record<string, unknown>;
+  const data = extractJson(text, "next_week");
   const nextWeek = Array.isArray(data?.next_week) ? data.next_week.map((t) => str(t, 100)).filter((t): t is string => Boolean(t)).slice(0, 3) : [];
   const wentWell = str(data?.went_well, 300);
   const slipped = str(data?.slipped, 300);

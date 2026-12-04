@@ -37,10 +37,16 @@ describe("AI prompts", () => {
 });
 
 describe("parsing the model's answer", () => {
-  it("finds JSON inside fences and chatter, with braces inside strings", () => {
-    expect(extractJson('Sure!\n```json\n{"a": "x } y", "b": {"c": 1}}\n```\nEnjoy')).toEqual({ a: "x } y", b: { c: 1 } });
-    expect(() => extractJson("no json here")).toThrow(/no JSON/);
-    expect(() => extractJson('{"a": ')).toThrow(/incomplete/);
+  it("finds the answer inside fences, chatter and thinking", () => {
+    expect(extractJson('Sure!\n```json\n{"a": "x } y", "b": {"c": 1}}\n```\nEnjoy', "a")).toEqual({ a: "x } y", b: { c: 1 } });
+    expect(extractJson('I must return {"a":[...]}. Draft: {"a": 1}. Final answer:\n{"a": 2}\nDone {smile}', "a")).toEqual({ a: 2 });
+    expect(extractJson('```\nsome thinking\n```\n{"a": 3}', "a")).toEqual({ a: 3 });
+  });
+
+  it("refuses an answer that is missing or cut off", () => {
+    expect(() => extractJson("no json here", "a")).toThrow(/usable form/);
+    expect(() => extractJson('{"a": [{"title": "only part of it"}', "a")).toThrow(/incomplete/);
+    expect(() => extractJson("{".repeat(50_000), "a")).toThrow(/incomplete/);
   });
 
   it("validates side quests: drops bad items, dedupes, clamps, and only links known quests", () => {
@@ -74,7 +80,7 @@ describe("parsing the model's answer", () => {
 describe("FreeLLMAPI client helpers", () => {
   it("reads config with sensible defaults and no key means not configured", () => {
     expect(getAiConfig({})).toBeNull();
-    expect(getAiConfig({ FREELLMAPI_API_KEY: "freellmapi-x" })).toEqual({ apiKey: "freellmapi-x", baseUrl: "http://localhost:3001/v1", model: "auto" });
+    expect(getAiConfig({ FREELLMAPI_API_KEY: "freellmapi-x" })).toEqual({ apiKey: "freellmapi-x", baseUrl: "http://localhost:31415/v1", model: "auto" });
     expect(getAiConfig({ FREELLMAPI_API_KEY: "k", FREELLMAPI_BASE_URL: "http://127.0.0.1:4000/v1/", FREELLMAPI_MODEL: "auto:smart" })?.baseUrl).toBe("http://127.0.0.1:4000/v1");
   });
 
@@ -88,7 +94,7 @@ describe("FreeLLMAPI client helpers", () => {
   it("never points an online copy at the PC", () => {
     expect(getAiConfig({ VERCEL: "1", FREELLMAPI_API_KEY: "k" })).toBeNull();
     expect(getAiConfig({ VERCEL: "1", FREELLMAPI_API_KEY: "k", FREELLMAPI_BASE_URL: "https://ai.example.test/v1" })?.baseUrl).toBe("https://ai.example.test/v1");
-    expect(isLocalAi("http://localhost:3001/v1")).toBe(true);
+    expect(isLocalAi("http://localhost:31415/v1")).toBe(true);
     expect(isLocalAi("https://localhost.example.test/v1")).toBe(false);
     for (const status of [400, 401, 429, 500]) expect(describeAiFailure(status, "", false)).not.toMatch(/FreeLLMAPI\b/);
     expect(aiSetupHint({ VERCEL: "1" })).toMatch(/hosting settings/);
