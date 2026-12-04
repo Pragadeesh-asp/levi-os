@@ -3,7 +3,7 @@
 import type { Route } from "next";
 import { redirect } from "next/navigation";
 import { signInProblemMessage } from "@/lib/auth-callback";
-import { explainSignInError, isAllowedEmail, notAllowedProblem, parseEmailSecret } from "@/lib/sign-in";
+import { explainSignInError, isAllowedUser, parseEmailSecret } from "@/lib/sign-in";
 import { createClient } from "@/lib/supabase/server";
 
 export interface SignInResult {
@@ -15,7 +15,7 @@ function readEmail(formData: FormData): string {
 }
 
 function notAllowed(): SignInResult {
-  return { error: signInProblemMessage(notAllowedProblem()) ?? "That account can't use this LEVI Leveling." };
+  return { error: signInProblemMessage("not_allowed") ?? "That account can't use this LEVI Leveling." };
 }
 
 /** A forgotten password: the emailed code or pasted link signs in and opens the new-password form. */
@@ -30,7 +30,7 @@ export async function signInWithEmailSecret(_state: SignInResult | null, formDat
       ? await supabase.auth.verifyOtp({ email, token: secret.token, type: "email" })
       : await supabase.auth.verifyOtp({ token_hash: secret.tokenHash, type: "email" });
   if (error) return { error: explainSignInError(error.code, error.message) };
-  if (!isAllowedEmail(data.user?.email)) {
+  if (!isAllowedUser(data.user)) {
     await supabase.auth.signOut({ scope: "local" });
     return notAllowed();
   }
@@ -41,7 +41,7 @@ export async function signInWithPassword(_state: SignInResult | null, formData: 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email: readEmail(formData), password: String(formData.get("password") ?? "") });
   if (error) return { error: explainSignInError(error.code, error.message) };
-  if (!isAllowedEmail(data.user.email)) {
+  if (!isAllowedUser(data.user)) {
     await supabase.auth.signOut({ scope: "local" });
     return notAllowed();
   }
