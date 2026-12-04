@@ -49,11 +49,11 @@ export function cleanNewPassword(password: unknown, repeated: unknown): string {
 export function explainSignInError(code: string | undefined, message: string): string {
   switch (code) {
     case "otp_expired":
-      return "That code or link has expired or was already used. Send yourself a new one.";
+      return "That code or link is wrong, has expired or was already used. Check it, or send yourself a new one.";
     case "invalid_credentials":
-      return "That email and password don't match. You can send yourself a link instead.";
+      return "That email and password don't match. If you haven't set a password in Settings yet, get a code by email instead.";
     case "over_email_send_rate_limit":
-      return "Too many emails were sent recently. Wait an hour, or use your password.";
+      return "An email was sent a moment ago. Check your inbox and spam, or wait a minute and try again. After several emails the wait is about an hour.";
     case "over_request_rate_limit":
       return "Too many attempts. Wait a few minutes and try again.";
     case "otp_disabled":

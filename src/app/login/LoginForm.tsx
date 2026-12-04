@@ -6,8 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import { signInWithEmailSecret, signInWithPassword } from "./actions";
 
 /**
- * Three ways in, so every device has one that works: the email link (same browser), the
- * code or link from that email (an installed app on a phone or tablet), or a password.
+ * The emailed code works on every device, including an app installed on a phone. The email
+ * may also carry a link (same browser only, or pasted here), and a password can replace both.
  * `notice` explains why a previous link did not sign you in.
  */
 export function LoginForm({ notice }: { notice: string | null }) {
@@ -28,7 +28,7 @@ export function LoginForm({ notice }: { notice: string | null }) {
       setMessage(
         error
           ? { ok: false, text: explainSignInError(error.code, error.message) }
-          : { ok: true, text: "Check your email. Open the link in this same browser, or copy it and paste it below." },
+          : { ok: true, text: "Email sent. Type its code below. If it has only a link, copy the link and paste it instead." },
       );
     } catch {
       setMessage({ ok: false, text: "Supabase is not configured yet. Add the variables from .env.example." });
@@ -51,21 +51,21 @@ export function LoginForm({ notice }: { notice: string | null }) {
             <label htmlFor="email">Email</label>
             <input id="email" name="email" type="email" required autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} />
           </div>
-          <button className="button" type="submit" disabled={sending}>{sending ? "Sending…" : "Send sign-in email"}</button>
+          <button className="button" type="submit" disabled={sending}>{sending ? "Sending…" : message?.ok ? "Send a new code" : "Email me a code"}</button>
           {message ? <p className={`notice ${message.ok ? "success" : "error"}`} role={message.ok ? "status" : "alert"}>{message.text}</p> : null}
         </form>
 
         <details className="utility" open={message?.ok}>
-          <summary>I have the email: use its code or link</summary>
+          <summary>Enter the code</summary>
           <form action={secretAction} className="stack-sm">
             <input type="hidden" name="email" value={email} />
-            <p className="faint">On an iPhone or iPad, hold the link in the email, choose Copy, and paste it here. Don&apos;t open it first: it works once.</p>
             <div>
-              <label htmlFor="secret">Code or link</label>
+              <label htmlFor="secret">Code from the email (or its link, pasted)</label>
               <input id="secret" name="secret" required autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} />
             </div>
-            <button className="button secondary" type="submit" disabled={checking}>{checking ? "Checking…" : "Sign in"}</button>
+            <button className="button" type="submit" disabled={checking}>{checking ? "Checking…" : "Sign in"}</button>
             {secretState ? <p className="notice error" role="alert">{secretState.error}</p> : null}
+            <p className="faint">The newest email is the only one that works. Don&apos;t open a link you want to paste: it works once.</p>
           </form>
         </details>
 
