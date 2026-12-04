@@ -10,7 +10,7 @@ copies use the same database, so they show the same data.
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | same as `.env.local` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | same as `.env.local` (the publishable key only) |
-| `LEVI_OWNER_EMAIL` | the email you sign in with. Without it nobody can use the online copy |
+| `LEVI_OWNER_EMAIL` | optional: extra people who may sign in, by email. The owner is built in (`OWNER_ID` in `src/lib/sign-in.ts`) |
 | `FREELLMAPI_API_KEY`, `FREELLMAPI_BASE_URL`, `FREELLMAPI_MODEL` | optional: any OpenAI-compatible online AI service. FreeLLMAPI on the PC cannot be reached from the internet |
 
 `scripts/copy-hosting-settings.ps1` copies the first three to the clipboard; Vercel's first Key box accepts

@@ -12,7 +12,7 @@
  * proves the request came from this browser is not there.
  */
 
-export const SIGN_IN_PROBLEMS = ["link_expired", "different_browser", "not_allowed", "owner_missing", "sign_in_failed"] as const;
+export const SIGN_IN_PROBLEMS = ["link_expired", "different_browser", "not_allowed", "sign_in_failed"] as const;
 
 export type SignInProblem = (typeof SIGN_IN_PROBLEMS)[number];
 
@@ -20,9 +20,7 @@ const MESSAGES: Record<SignInProblem, string> = {
   link_expired: "That sign-in link has expired or was already used. Under “Forgot your password” you can send a new one.",
   different_browser:
     "That link was opened in a different browser from the one that asked for it, or a newer link replaced it. Open the latest email in the same browser, or paste its link under “Forgot your password”.",
-  not_allowed: "Your sign-in is right, but this LEVI Leveling is set up for a different email. The owner can change LEVI_OWNER_EMAIL in Vercel.",
-  owner_missing:
-    "Your sign-in is right, but this site has no owner yet. In Vercel, add the LEVI_OWNER_EMAIL setting with your email, then redeploy.",
+  not_allowed: "Your sign-in is right, but this LEVI Leveling belongs to a different account.",
   sign_in_failed: "Sign-in didn't finish. Try again, or use “Forgot your password”.",
 };
 

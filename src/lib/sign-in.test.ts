@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanNewPassword, explainSignInError, isAllowedEmail, notAllowedProblem, parseEmailSecret } from "./sign-in";
+import { cleanNewPassword, explainSignInError, isAllowedUser, OWNER_ID, parseEmailSecret } from "./sign-in";
 
 describe("parseEmailSecret", () => {
   it("accepts a code, with or without spaces", () => {
@@ -20,26 +20,27 @@ describe("parseEmailSecret", () => {
   });
 });
 
-describe("isAllowedEmail", () => {
-  it("lets only the listed owner in, whatever the capitals", () => {
-    const env = { LEVI_OWNER_EMAIL: "Me@Example.test, other@example.test", VERCEL: "1" };
-    expect(isAllowedEmail("me@example.test", env)).toBe(true);
-    expect(isAllowedEmail("OTHER@example.test", env)).toBe(true);
-    expect(isAllowedEmail("stranger@example.test", env)).toBe(false);
-    expect(isAllowedEmail(undefined, env)).toBe(false);
+describe("isAllowedUser", () => {
+  const owner = { id: OWNER_ID, email: "owner@example.test" };
+  const other = { id: "00000000-0000-4000-8000-000000000001", email: "Other@Example.test" };
+
+  it("online, lets the owner in without any setting and nobody else", () => {
+    for (const env of [{ VERCEL: "1" }, { VERCEL: "1", LEVI_OWNER_EMAIL: " , " }, { VERCEL: "1", LEVI_OWNER_EMAIL: "typo@example.test" }]) {
+      expect(isAllowedUser(owner, env)).toBe(true);
+      expect(isAllowedUser(other, env)).toBe(false);
+      expect(isAllowedUser(null, env)).toBe(false);
+    }
   });
 
-  it("is open on a PC without the setting, and closed online without it", () => {
-    expect(isAllowedEmail("me@example.test", {})).toBe(true);
-    expect(isAllowedEmail("me@example.test", { VERCEL: "1" })).toBe(false);
-    expect(isAllowedEmail("me@example.test", { VERCEL: "1", LEVI_OWNER_EMAIL: " , " })).toBe(false);
+  it("lets listed addresses in, whatever the capitals or quotes", () => {
+    expect(isAllowedUser(other, { VERCEL: "1", LEVI_OWNER_EMAIL: 'me@example.test, "other@example.test"' })).toBe(true);
+    expect(isAllowedUser({ id: other.id }, { VERCEL: "1", LEVI_OWNER_EMAIL: "other@example.test" })).toBe(false);
   });
-});
 
-it("forgives quotes and tells a missing owner from a different one", () => {
-  expect(isAllowedEmail("me@example.test", { VERCEL: "1", LEVI_OWNER_EMAIL: ' "me@example.test" ' })).toBe(true);
-  expect(notAllowedProblem({ LEVI_OWNER_EMAIL: "" })).toBe("owner_missing");
-  expect(notAllowedProblem({ LEVI_OWNER_EMAIL: "me@example.test" })).toBe("not_allowed");
+  it("is open on a PC unless addresses are listed", () => {
+    expect(isAllowedUser(other, {})).toBe(true);
+    expect(isAllowedUser(other, { LEVI_OWNER_EMAIL: "me@example.test" })).toBe(false);
+  });
 });
 
 describe("cleanNewPassword", () => {
