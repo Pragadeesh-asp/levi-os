@@ -76,7 +76,7 @@ export function InstallPanel() {
         <li><strong>Windows, Linux:</strong> open it in Edge or Chrome and use the install icon in the address bar.</li>
         <li><strong>Mac:</strong> in Safari choose File, then Add to Dock. Chrome and Edge work too.</li>
       </ul>
-      <p className="faint">In the installed app, sign in with your password, or paste the link from the email. Opening the email link signs in the browser instead.</p>
+      <p className="faint">In the installed app, sign in with your email and password.</p>
     </div>
   );
 }

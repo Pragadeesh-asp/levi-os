@@ -51,7 +51,7 @@ export function explainSignInError(code: string | undefined, message: string): s
     case "otp_expired":
       return "That code or link is wrong, has expired or was already used. Check it, or send yourself a new one.";
     case "invalid_credentials":
-      return "That email and password don't match. If you haven't set a password in Settings yet, get a code by email instead.";
+      return "That email and password don't match. If you forgot it or never set one, use “Forgot your password” below.";
     case "over_email_send_rate_limit":
       return "An email was sent a moment ago. Check your inbox and spam, or wait a minute and try again. After several emails the wait is about an hour.";
     case "over_request_rate_limit":

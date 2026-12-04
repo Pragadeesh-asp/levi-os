@@ -17,11 +17,11 @@ export const SIGN_IN_PROBLEMS = ["link_expired", "different_browser", "not_allow
 export type SignInProblem = (typeof SIGN_IN_PROBLEMS)[number];
 
 const MESSAGES: Record<SignInProblem, string> = {
-  link_expired: "That sign-in link has expired or was already used. Send yourself a new one below.",
+  link_expired: "That sign-in link has expired or was already used. Under “Forgot your password” you can send a new one.",
   different_browser:
-    "That link was opened in a different browser from the one that asked for it, or a newer link replaced it. Open the latest email in the same browser, or send a new one and paste its link below.",
+    "That link was opened in a different browser from the one that asked for it, or a newer link replaced it. Open the latest email in the same browser, or paste its link under “Forgot your password”.",
   not_allowed: "This LEVI Leveling belongs to someone else. That account can't use it.",
-  sign_in_failed: "Sign-in didn't finish. Send yourself a new link below.",
+  sign_in_failed: "Sign-in didn't finish. Try again, or use “Forgot your password”.",
 };
 
 /** Maps a Supabase Auth error code to the explanation shown on the login page. */
