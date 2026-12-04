@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
+import { QuickAddButton } from "@/components/QuickAdd";
 
 const LINKS = [
   { href: "/dashboard", label: "Today" },
@@ -10,6 +11,8 @@ const LINKS = [
   { href: "/habits", label: "Habits" },
   { href: "/quests", label: "Quests" },
   { href: "/side-quests", label: "Side quests" },
+  { href: "/money", label: "Money" },
+  { href: "/lists", label: "Lists" },
   { href: "/focus", label: "Focus" },
   { href: "/review", label: "Day review" },
   { href: "/week", label: "Week" },
@@ -46,6 +49,9 @@ export function SidebarNav() {
         </span>
         LEVI Leveling
       </Link>
+      <QuickAddButton className="button">
+        Quick add <kbd>Q</kbd>
+      </QuickAddButton>
       <NavLinks />
       <div className="stack-sm muted" style={{ fontSize: "0.8rem" }}>
         <p className="faint">Progress is derived from completed, evidenced work.</p>
@@ -85,6 +91,10 @@ export function MobileNav() {
   const close = () => sheet.current?.close();
   return (
     <>
+      <QuickAddButton className="quick-add-fab">
+        <TabIcon path="M12 5v14M5 12h14" />
+        <span className="sr-only">Quick add</span>
+      </QuickAddButton>
       <nav className="tabbar" aria-label="Main navigation">
         {TABS.map((tab) => (
           <Link key={tab.href} href={tab.href} className="tab" aria-current={isCurrent(tab.href) ? "page" : undefined}>

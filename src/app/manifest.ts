@@ -19,9 +19,10 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
+      { name: "Quick add", url: "/dashboard?add=1" },
       { name: "Missions", url: "/missions" },
       { name: "Habits", url: "/habits" },
-      { name: "Focus", url: "/focus" },
+      { name: "Money", url: "/money" },
     ],
   };
 }

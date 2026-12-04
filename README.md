@@ -33,6 +33,11 @@ from it, and nothing is ever hard-coded or sampled.
 - **Day review** (`/review?date=`) — a read-only record of one finished day: XP recorded,
   missions by status, habits logged vs expected, focus sessions, achievements unlocked, the
   seven days ending on that date, and the events the action history recorded that day.
+- **Money** (`/money`) — spending and income in rupees, monthly limits per category, savings goals with a
+  monthly plan. Typed in by hand; never sent to the AI.
+- **Lists** (`/lists`) — to buy, to watch and to read. Buying can record the spending; finishing a book
+  with a takeaway earns XP.
+- **Quick add** (the **+** button, or the Q key) — “coffee 80”, “read Atomic Habits”, “call mom tomorrow”.
 - **Settings** (`/settings`) — display name and a server-validated IANA time zone.
 
 ## Local setup
@@ -57,7 +62,7 @@ Run these before trusting any change; they are exactly what CI runs.
 npm run lint        # ESLint
 npm run typecheck   # tsc --noEmit
 npm test            # Vitest unit tests (pure domain engines)
-npm run db:test     # applies ALL migrations to a throwaway Postgres + 160 SQL assertions
+npm run db:test     # applies ALL migrations to a throwaway Postgres + the SQL assertions
 npm run build       # production build; app routes must be dynamic (ƒ)
 ```
 

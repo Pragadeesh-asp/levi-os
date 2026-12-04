@@ -19,6 +19,9 @@ _Last verified: 2026-10-18. Commands: `npm run lint` · `npm run typecheck` · `
 | Sign out | ✅ | `POST /auth/signout` → redirect `/login` (POST only, never GET) |
 | Sign-in for installed apps | ✅ | code or pasted link, and password: `src/app/login/actions.ts`, `src/lib/sign-in.ts` (tests). Not yet used against the live project |
 | Owner-only access | ✅ | `OWNER_ID` and optional `LEVI_OWNER_EMAIL` in `src/lib/sign-in.ts`, checked by every page and action |
+| Money, savings goals | ✅ | `supabase/migrations/20261204120000_money_and_lists.sql`, `src/lib/money.ts`, `/money`; 45 SQL assertions shared with Lists |
+| Lists (buy, watch, read) | ✅ | `src/lib/lists.ts`, `/lists`; XP only through `finish_list_item()` |
+| Quick add | ✅ | `src/lib/quick-add.ts` (33 tests); the server reads the line again, the browser only previews it |
 | Installable on all platforms | ✅ | `src/app/manifest.ts`, `public/sw.js`, bottom bar on phones; see `docs/ONLINE.md`. Not yet installed on a real phone |
 | Download my data | ✅ | `/settings/export`, `src/lib/export.ts` |
 | Failed sign-in links explained | ✅ | `/auth/callback` redirects to `/login?problem=…` (expired, different browser, generic); `src/lib/auth-callback.test.ts` (5 tests). Not yet clicked through against a live Supabase project |

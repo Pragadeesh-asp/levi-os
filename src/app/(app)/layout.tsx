@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { MobileNav, SidebarNav } from "@/components/nav";
 import { AchievementToast, SakugaScripts } from "@/components/Sakuga";
+import { QuickAdd } from "@/components/QuickAdd";
 import { LevelUpMoment } from "@/components/LevelUpMoment";
 import { getPlayerStats, getSessionContext, isSupabaseConfigured } from "@/lib/queries";
 
@@ -45,6 +46,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       </div>
       {/* Anime reactions for XP moments (sakuga-vfx, MIT). Signed-in shell only. */}
       <SakugaScripts />
+      <QuickAdd today={session.today} />
       <AchievementToast />
       <LevelUpMoment level={level} />
     </div>
