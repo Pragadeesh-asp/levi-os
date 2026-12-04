@@ -37,7 +37,7 @@ export function JournalForm({ date, entry }: { date: string; entry: JournalText 
   return (
     <ActionForm action={saveJournal} submitLabel="Save entry" hidden={{ entryDate: date, mood: mood ? String(mood) : "", expected: entry?.updated_at ?? "" }} resetOnSuccess={false}>
       <div>
-        <p id={`${id}-mood`} style={{ fontSize: "0.8rem", fontWeight: 800, marginBottom: 6 }}>
+        <p id={`${id}-mood`} style={{ fontSize: "0.92rem", fontWeight: 800, marginBottom: 6 }}>
           How was the day?
         </p>
         <div className="moods" role="group" aria-labelledby={`${id}-mood`}>

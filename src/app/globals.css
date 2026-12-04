@@ -18,18 +18,23 @@
   --edge: #dcdaf0;
   --edge-strong: #b8b3ff;
   --ink: #1d1a4a;
-  --ink-muted: #5e5a8c;
-  --ink-faint: #8580b0;
+  /* Every word is at least 7:1 on its background (WCAG AAA); placeholders are 5:1 and italic, so
+     they read clearly without looking like something already typed. Nothing is under 13px. */
+  --ink-muted: #433f70;
+  --ink-faint: #4e4a7a;
+  --ink-placeholder: #6b6796;
   --accent: #8f8df7;
   --accent-ink: #1d1a4a;
+  /* The periwinkle accent is for shapes; words use this darker one. */
+  --accent-text: #4338ca;
   --accent-soft: rgba(143, 141, 247, 0.16);
   --pink: #ff5fa8;
   --pink-soft: #ffd1e6;
   /* Kept for existing references: the old cyan role is now periwinkle. */
   --cyan: var(--accent);
-  --success: #0f7a52;
-  --warning: #b45309;
-  --danger: #c8174f;
+  --success: #0b5c3d;
+  --warning: #853805;
+  --danger: #a10d3c;
   --radius-sm: 10px;
   --radius: 15px;
   --radius-lg: 18px;
@@ -85,9 +90,8 @@ body {
   color: var(--ink);
   background: var(--bg);
   font-family: var(--font);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -113,8 +117,8 @@ a { color: inherit; }
 
 code {
   font-family: var(--font-code);
-  font-size: 0.86em;
-  color: var(--accent);
+  font-size: 0.9em;
+  color: var(--accent-text);
 }
 
 :focus-visible {
@@ -225,7 +229,7 @@ code {
   border-radius: var(--radius-sm);
   background: none;
   color: var(--ink-muted);
-  font: 700 0.72rem/1.2 var(--font);
+  font: 700 0.82rem/1.2 var(--font);
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -286,7 +290,7 @@ code {
 }
 .quick-add::backdrop { background: #1d1a4a80; }
 .quick-add-body { display: grid; gap: 14px; padding: 18px; }
-.sidebar kbd { padding: 0 6px; border: 1.5px solid currentColor; border-radius: 5px; font: 700 0.72rem var(--font-code); }
+.sidebar kbd { padding: 0 6px; border: 1.5px solid currentColor; border-radius: 5px; font: 700 0.82rem var(--font-code); }
 
 .segments { display: flex; gap: 6px; padding: 5px; border: var(--line-thin) solid var(--ink); border-radius: var(--radius); background: var(--surface-sunken); }
 .segments a { flex: 1; padding: 9px 6px; border-radius: var(--radius-sm); text-align: center; text-decoration: none; font-weight: 700; color: var(--ink-muted); }
@@ -300,7 +304,7 @@ code {
   .money-summary > :first-child .stat-value { font-size: 1.8rem; }
 }
 .moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.moods button { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border: var(--line-thin) solid var(--edge-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink-muted); font: 700 0.74rem var(--font); cursor: pointer; }
+.moods button { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border: var(--line-thin) solid var(--edge-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink-muted); font: 700 0.84rem var(--font); cursor: pointer; }
 .moods button span { font-size: 1.5rem; line-height: 1.2; }
 .moods button[aria-pressed="true"] { border-color: var(--ink); background: var(--accent-soft); color: var(--ink); box-shadow: var(--hard-sm); }
 .journal-text p { white-space: pre-line; overflow-wrap: anywhere; }
@@ -345,7 +349,8 @@ code {
   border-radius: 9px;
   background: var(--accent);
   color: var(--ink);
-  font-size: 0.85rem;
+  font-size: 1.2rem;
+  line-height: 1;
   font-weight: 900;
   box-shadow: var(--hard-sm);
 }
@@ -422,9 +427,9 @@ code {
 
 /* Eyebrows read like sakuga-vfx's element tags: <today>. */
 .eyebrow {
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-code);
-  font-size: 0.78rem;
+  font-size: 0.88rem;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: lowercase;
@@ -433,13 +438,13 @@ code {
 .eyebrow::after { content: ">" / ""; }
 
 .muted { color: var(--ink-muted); }
-.faint { color: var(--ink-faint); font-size: 0.82rem; }
+.faint { color: var(--ink-faint); font-size: 0.9rem; }
 .numeric { font-variant-numeric: tabular-nums; }
 
 /* ==========================================================================
    Stats and progress
    ========================================================================== */
-.stat-label { color: var(--ink-muted); font-size: 0.76rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.stat-label { color: var(--ink-muted); font-size: 0.86rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
 .stat-value {
   font-family: var(--font-display);
   font-size: 1.8rem;
@@ -448,7 +453,7 @@ code {
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-.stat-value small { font-size: 0.85rem; font-style: normal; font-weight: 700; color: var(--ink-muted); letter-spacing: 0; }
+.stat-value small { font-size: 0.95rem; font-style: normal; font-weight: 700; color: var(--ink-muted); letter-spacing: 0; }
 
 /* Drawn like the sakuga slider: an inked track and a periwinkle fill. */
 .bar {
@@ -507,7 +512,7 @@ code {
   border: 1.5px solid var(--edge-strong);
   background: var(--surface);
   color: var(--ink-muted);
-  font-size: 0.74rem;
+  font-size: 0.85rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   text-transform: capitalize;
@@ -522,7 +527,7 @@ code {
 /* ==========================================================================
    Forms
    ========================================================================== */
-label { display: block; font-size: 0.8rem; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+label { display: block; font-size: 0.92rem; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
 
 /* Inked fields with a hard lavender shadow, like sakuga-input. */
 input,
@@ -535,7 +540,7 @@ textarea {
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 0.92rem;
+  font-size: 1rem;
   box-shadow: var(--hard-sm);
   transition: box-shadow 140ms ease, transform 140ms ease;
 }
@@ -544,8 +549,8 @@ input:focus, select:focus, textarea:focus {
   box-shadow: var(--hard);
   transform: translate(-1px, -1px);
 }
-input::placeholder, textarea::placeholder { color: var(--ink-faint); }
-input:disabled, select:disabled, textarea:disabled { opacity: 0.55; cursor: not-allowed; }
+input::placeholder, textarea::placeholder { color: var(--ink-placeholder); opacity: 1; font-style: italic; }
+input:disabled, select:disabled, textarea:disabled { opacity: 0.8; cursor: not-allowed; }
 textarea { min-height: 82px; resize: vertical; }
 input[type="checkbox"], input[type="radio"] { width: auto; box-shadow: none; accent-color: var(--accent); }
 
@@ -576,7 +581,7 @@ input[type="checkbox"], input[type="radio"] { width: auto; box-shadow: none; acc
 }
 .button:hover { background: var(--surface-raised); transform: translate(-1px, -1px); box-shadow: 7px 8px 0 var(--edge-strong); }
 .button:active { transform: translate(4px, 5px); box-shadow: 2px 2px 0 var(--edge-strong); }
-.button:disabled { opacity: 0.55; cursor: progress; transform: none; box-shadow: var(--hard-sm); }
+.button:disabled { opacity: 0.8; cursor: progress; transform: none; box-shadow: var(--hard-sm); }
 
 .button.secondary {
   border-width: var(--line-thin);
@@ -599,7 +604,7 @@ input[type="checkbox"], input[type="radio"] { width: auto; box-shadow: none; acc
 .button.danger:hover { background: #fff5f8; box-shadow: 4px 5px 0 var(--pink-soft); }
 .button.danger:active { box-shadow: 1px 1px 0 var(--pink-soft); }
 
-.button.tiny { padding: 4px 11px; font-size: 0.82rem; border-width: var(--line-thin); border-radius: var(--radius-sm); }
+.button.tiny { padding: 4px 11px; font-size: 0.92rem; border-width: var(--line-thin); border-radius: var(--radius-sm); }
 .button.tiny:not(.ghost):not(.danger) { box-shadow: var(--hard-sm); }
 
 /* The animated sakuga-button keeps the page's spacing; its burst needs room. */
@@ -617,7 +622,7 @@ sakuga-button[data-saving]::part(button) { opacity: 1; cursor: progress; }
   padding: 5px 12px;
   border: var(--line-thin) solid var(--edge-strong);
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 800;
   color: var(--ink-muted);
   cursor: pointer;
@@ -649,21 +654,21 @@ sakuga-button[data-saving]::part(button) { opacity: 1; cursor: progress; }
 .item-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
 .table-wrap { overflow-x: auto; border: var(--line-thin) solid var(--ink); border-radius: var(--radius); box-shadow: var(--hard-sm); }
-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 520px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; min-width: 520px; }
 th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--edge); white-space: nowrap; }
-th { color: var(--ink-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; background: var(--surface-sunken); }
+th { color: var(--ink-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--surface-sunken); }
 tbody tr:last-child td { border-bottom: 0; }
 
 details.utility > summary {
   cursor: pointer;
   color: var(--ink-muted);
-  font-size: 0.82rem;
+  font-size: 0.92rem;
   font-weight: 800;
   padding: 4px 0;
   list-style: none;
 }
 details.utility > summary::-webkit-details-marker { display: none; }
-details.utility > summary::before { content: "▸ "; color: var(--accent); }
+details.utility > summary::before { content: "▸ "; color: var(--accent-text); }
 details.utility[open] > summary::before { content: "▾ "; }
 details.utility > summary:hover { color: var(--ink); }
 
@@ -674,7 +679,7 @@ details.utility > summary:hover { color: var(--ink); }
   border: var(--line-thin) solid var(--edge-strong);
   border-radius: var(--radius-sm);
   padding: 10px 13px;
-  font-size: 0.86rem;
+  font-size: 0.95rem;
   font-weight: 700;
   background: var(--surface);
 }
@@ -720,13 +725,15 @@ details.utility > summary:hover { color: var(--ink); }
 /* ==========================================================================
    Habit heatmap: one square per day, Monday at the top, like a contribution graph
    ========================================================================== */
-.heatmap-scroll { overflow-x: auto; padding-bottom: 4px; }
-.heatmap { display: grid; grid-template-columns: auto max-content; grid-template-rows: auto auto; gap: 4px 6px; width: max-content; }
-.heatmap-months { grid-column: 2; display: grid; grid-auto-flow: column; grid-auto-columns: 13px; gap: 3px; font: 600 0.68rem var(--font-code); color: var(--ink-faint); }
+/* Right-to-left only so that a chart wider than the screen opens at today. */
+.heatmap-scroll { overflow-x: auto; padding: 2px 4px 6px; direction: rtl; }
+.heatmap-scroll > * { direction: ltr; }
+.heatmap { display: grid; grid-template-columns: auto max-content; grid-template-rows: auto auto; gap: 4px 6px; width: max-content; margin-right: auto; }
+.heatmap-months { grid-column: 2; display: grid; grid-auto-flow: column; grid-auto-columns: 14px; gap: 3px; font: 600 0.82rem var(--font-code); color: var(--ink-faint); }
 .heatmap-months span { white-space: nowrap; overflow: visible; }
-.heatmap-days { grid-row: 2; display: grid; grid-template-rows: repeat(7, 13px); gap: 3px; font: 600 0.62rem var(--font-code); color: var(--ink-faint); }
-.heatmap-grid { grid-row: 2; grid-column: 2; display: grid; grid-template-rows: repeat(7, 13px); grid-auto-flow: column; grid-auto-columns: 13px; gap: 3px; }
-.heat-cell { display: inline-block; width: 13px; height: 13px; border-radius: 3px; background: #efeef8; border: 1px solid #e2e0f2; vertical-align: middle; }
+.heatmap-days { grid-row: 2; display: grid; grid-template-rows: repeat(7, 14px); gap: 3px; font: 600 0.82rem/14px var(--font-code); color: var(--ink-faint); }
+.heatmap-grid { grid-row: 2; grid-column: 2; display: grid; grid-template-rows: repeat(7, 14px); grid-auto-flow: column; grid-auto-columns: 14px; gap: 3px; }
+.heat-cell { display: inline-block; width: 14px; height: 14px; border-radius: 3px; background: #efeef8; border: 1px solid #e2e0f2; vertical-align: middle; }
 .heat-cell.level-1 { background: #d9d7fc; border-color: #c9c6fb; }
 .heat-cell.level-2 { background: #b5b2fa; border-color: #a5a2f8; }
 .heat-cell.level-3 { background: #8f8df7; border-color: #7a77e8; }
