@@ -4,7 +4,7 @@
  *
  * Configuration (.env.local, server only — never NEXT_PUBLIC_):
  *   FREELLMAPI_API_KEY   the unified key from FreeLLMAPI's dashboard (Keys → Unified API key)
- *   FREELLMAPI_BASE_URL  default http://localhost:3001/v1
+ *   FREELLMAPI_BASE_URL  default http://localhost:31415/v1, the desktop app (its server edition uses 3001)
  *   FREELLMAPI_MODEL     default "auto" (FreeLLMAPI picks and fails over across providers)
  *
  * Online, FreeLLMAPI on the PC is out of reach. Any other OpenAI-compatible service works
@@ -25,7 +25,7 @@ export function getAiConfig(env: Record<string, string | undefined> = process.en
   const configured = env.FREELLMAPI_BASE_URL?.trim();
   // A hosted copy has no FreeLLMAPI of its own on localhost.
   if (!configured && env.VERCEL) return null;
-  const baseUrl = (configured || "http://localhost:3001/v1").replace(/\/+$/, "");
+  const baseUrl = (configured || "http://localhost:31415/v1").replace(/\/+$/, "");
   const model = env.FREELLMAPI_MODEL?.trim() || "auto";
   return { baseUrl, apiKey, model };
 }
@@ -58,7 +58,12 @@ export interface ChatResult {
 }
 
 /** A failure the player can act on; the message is safe to show. */
-export class AiError extends Error {}
+export class AiError extends Error {
+  /** `retry`: another attempt may succeed, because FreeLLMAPI picks a model each time. */
+  constructor(message: string, readonly retry = false) {
+    super(message);
+  }
+}
 
 /** Turns an HTTP failure from FreeLLMAPI into a message the player can act on. */
 export function describeAiFailure(status: number, body: string, local = true): string {
@@ -90,6 +95,7 @@ export async function chat(
   if (!config) throw new AiError(`AI is not set up. ${aiSetupHint()}`);
   const doFetch = options.fetchImpl ?? fetch;
   let response: Response;
+  let text: string;
   try {
     response = await doFetch(`${config.baseUrl}/chat/completions`, {
       method: "POST",
@@ -103,17 +109,17 @@ export async function chat(
       signal: AbortSignal.timeout(options.timeoutMs ?? 60_000),
       cache: "no-store",
     });
+    text = await response.text();
   } catch (error) {
     const name = error instanceof Error ? error.name : "";
-    if (name === "TimeoutError" || name === "AbortError") throw new AiError("The AI took too long to answer. Try again.");
+    if (name === "TimeoutError" || name === "AbortError") throw new AiError("The AI took too long to answer. Try again.", true);
     throw new AiError(
       isLocalAi(config.baseUrl)
-        ? "Could not reach FreeLLMAPI. Open the FreeLLMAPI app (it serves http://localhost:3001) and try again."
+        ? "Could not reach FreeLLMAPI. Open the FreeLLMAPI app (it serves http://localhost:31415) and try again."
         : "Could not reach the AI service. Try again shortly.",
     );
   }
-  const text = await response.text();
-  if (!response.ok) throw new AiError(describeAiFailure(response.status, text, isLocalAi(config.baseUrl)));
+  if (!response.ok) throw new AiError(describeAiFailure(response.status, text, isLocalAi(config.baseUrl)), response.status >= 500);
   let content = "";
   let model = "";
   try {
@@ -121,8 +127,34 @@ export async function chat(
     content = body.choices?.[0]?.message?.content ?? "";
     model = body.model ?? "";
   } catch {
-    throw new AiError("The AI returned something that is not JSON.");
+    throw new AiError("The AI returned something that is not JSON.", true);
   }
-  if (!content.trim()) throw new AiError("The AI returned an empty answer. Try again.");
+  if (!content.trim()) throw new AiError("The AI returned an empty answer. Try again.", true);
   return { content, model: response.headers.get("x-routed-via") ?? (model || config.model) };
+}
+
+const ATTEMPTS = 3;
+
+/**
+ * Asks until the answer is usable. Models differ: one may hang, stop early or wrap the answer
+ * in chatter, and the next attempt usually reaches another one. Problems a retry cannot fix
+ * (a rejected key, FreeLLMAPI closed, a used-up limit) are reported at once.
+ */
+export async function ask<T>(
+  messages: ChatMessage[],
+  parse: (content: string) => T,
+  options: { temperature?: number; timeoutMs?: number } = {},
+): Promise<{ value: T; model: string }> {
+  let last: unknown;
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
+    try {
+      // Room for models that think out loud before answering.
+      const reply = await chat(messages, { maxTokens: 4000, timeoutMs: 25_000, ...options });
+      return { value: parse(reply.content), model: reply.model };
+    } catch (error) {
+      if (error instanceof AiError && !error.retry) throw error;
+      last = error;
+    }
+  }
+  throw last;
 }

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { failure, success, type ActionResult } from "@/lib/action-result";
 import { buildPlayerContext, getAiPreferences, getSideQuests } from "@/lib/ai/context";
-import { AiError, aiSetupHint, chat, isAiConfigured } from "@/lib/ai/client";
+import { AiError, aiSetupHint, ask, isAiConfigured } from "@/lib/ai/client";
 import { dayPlanMessages, parseDayPlan, parseSideQuests, parseWeekReview, sideQuestMessages, weekReviewMessages, type DayPlanItem, type WeekReview } from "@/lib/ai/prompts";
 import { revalidateStats, runAchievementSweep } from "@/lib/auth";
 import { cleanId } from "@/lib/input-validation";
@@ -38,11 +38,11 @@ async function offerNewSideQuests(count?: number): Promise<number> {
   return runAi("side_quests", async () => {
     const [context, prefs] = await Promise.all([buildPlayerContext(session), getAiPreferences(session)]);
     const wanted = count ?? prefs?.daily_side_quest_count ?? 3;
-    const reply = await chat(sideQuestMessages(context, wanted), { maxTokens: 1400 });
-    const offers = parseSideQuests(reply.content, new Set(context.quests.map((q) => q.id)));
-    const { data, error } = await session.supabase.rpc("offer_side_quests", { p_offers: offers.slice(0, wanted) as unknown as Json, p_model: reply.model });
+    const questIds = new Set(context.quests.map((q) => q.id));
+    const { value: offers, model } = await ask(sideQuestMessages(context, wanted), (text) => parseSideQuests(text, questIds));
+    const { data, error } = await session.supabase.rpc("offer_side_quests", { p_offers: offers.slice(0, wanted) as unknown as Json, p_model: model });
     if (error) throw new Error(error.message);
-    return { value: data ?? 0, model: reply.model };
+    return { value: data ?? 0, model };
   });
 }
 
@@ -136,8 +136,7 @@ export async function planMyDay(): Promise<PlanResult> {
     const session = await requireSession();
     const items = await runAi("day_plan", async () => {
       const context = await buildPlayerContext(session);
-      const reply = await chat(dayPlanMessages(context), { maxTokens: 900, temperature: 0.6 });
-      return { value: parseDayPlan(reply.content), model: reply.model };
+      return ask(dayPlanMessages(context), parseDayPlan, { temperature: 0.6 });
     });
     return { ok: true, items, today: session.today };
   } catch (error) {
@@ -158,8 +157,7 @@ export async function reviewMyWeek(_state: ReviewResult | null, formData: FormDa
     const week = String(formData.get("weekSummary") ?? "").slice(0, 600);
     const review = await runAi("week_review", async () => {
       const context = await buildPlayerContext(session);
-      const reply = await chat(weekReviewMessages(context, week), { maxTokens: 700, temperature: 0.5 });
-      return { value: parseWeekReview(reply.content), model: reply.model };
+      return ask(weekReviewMessages(context, week), parseWeekReview, { temperature: 0.5 });
     });
     return { ok: true, review };
   } catch (error) {
