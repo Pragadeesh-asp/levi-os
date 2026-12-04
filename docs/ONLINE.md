@@ -20,7 +20,7 @@ AI suggestions send your interests, quests, missions, habits and recent days to 
 
 ## Supabase settings (Authentication)
 
-1. **URL Configuration:** add `https://<your-address>/auth/callback` to the redirect URLs, and keep
+1. **URL Configuration:** add `https://levi-levelling.vercel.app/auth/callback` to the redirect URLs, and keep
    `http://localhost:3000/auth/callback` for the PC.
 2. **Sign In / Providers:** turn off "Allow new users to sign up" once your own account exists.
    Sunshine Home does not use Supabase Auth, so this does not affect it.
