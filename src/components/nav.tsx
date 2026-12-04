@@ -56,7 +56,7 @@ export function SidebarNav() {
         Quick add <kbd>Q</kbd>
       </QuickAddButton>
       <NavLinks />
-      <div className="stack-sm muted" style={{ fontSize: "0.8rem" }}>
+      <div className="stack-sm muted" style={{ fontSize: "0.9rem" }}>
         <p className="faint">Progress is derived from completed, evidenced work.</p>
         <form action="/auth/signout" method="post">
           <button className="button ghost tiny" type="submit">
