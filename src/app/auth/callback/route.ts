@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { callbackProblem, signInProblemFromCode, type SignInProblem } from "@/lib/auth-callback";
-import { isAllowedEmail } from "@/lib/sign-in";
+import { isAllowedEmail, notAllowedProblem } from "@/lib/sign-in";
 import { createClient } from "@/lib/supabase/server";
 
 function toLogin(origin: string, problem: SignInProblem) {
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     if (error) return toLogin(url.origin, signInProblemFromCode(error.code));
     if (!isAllowedEmail(data.user.email)) {
       await supabase.auth.signOut({ scope: "local" });
-      return toLogin(url.origin, "not_allowed");
+      return toLogin(url.origin, notAllowedProblem());
     }
   }
   // Links are only sent for a forgotten password, so the next step is choosing a new one.
