@@ -11,6 +11,8 @@ import {
   type SessionContext,
 } from "@/lib/queries";
 import type { Tables } from "@/types/database";
+import { sortOpenItems } from "@/lib/lists";
+import { getOpenListItems } from "@/lib/money-queries";
 import type { PlayerContext } from "./prompts";
 
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -36,7 +38,7 @@ export async function getSideQuests(session: SessionContext, limit = 40): Promis
 export async function buildPlayerContext(session: SessionContext): Promise<PlayerContext> {
   const { supabase, today, timeZone, displayName } = session;
   const from = addDays(today, -13);
-  const [prefs, stats, quests, missions, habits, logs, range, sideQuests] = await Promise.all([
+  const [prefs, stats, quests, missions, habits, logs, range, sideQuests, lists] = await Promise.all([
     getAiPreferences(session),
     getPlayerStats(supabase),
     getQuestOverview(supabase),
@@ -45,6 +47,7 @@ export async function buildPlayerContext(session: SessionContext): Promise<Playe
     getHabitLogsBetween(supabase, today, today),
     getAnalyticsRange(supabase, from, today, timeZone),
     getSideQuests(session, 20),
+    getOpenListItems(supabase),
   ]);
   const totals = sumDays(range);
   const loggedToday = new Set(logs.filter((log) => log.completed).map((log) => log.habit_id));
@@ -76,5 +79,8 @@ export async function buildPlayerContext(session: SessionContext): Promise<Playe
       xp: totals.xp_net,
     },
     recentSideQuests: sideQuests.map((s) => ({ title: s.title, status: s.status, category: s.category })),
+    readingAndWatching: sortOpenItems(lists).flatMap((item) =>
+      item.kind === "buy" ? [] : [{ title: item.title, kind: item.kind, started: item.status === "active" }],
+    ),
   };
 }

@@ -7,6 +7,9 @@ import { Badge, ConfigurationNotice, EmptyState, PageHeader, Panel, ProgressBar,
 import { describeAction, rate, sumDays, trendBars, XP_SOURCE_LABELS } from "@/lib/analytics";
 import { addDays, isoWeekday, toCalendarDate, toLocalTime } from "@/lib/dates";
 import { formatDuration } from "@/lib/focus";
+import { LIST_KINDS, sortOpenItems } from "@/lib/lists";
+import { rupees, summarizeMonth } from "@/lib/money";
+import { getMoneyBudgets, getMoneyTotals, getOpenListItems } from "@/lib/money-queries";
 import { isScheduledOn, scheduleFromWeekdays } from "@/lib/habits";
 import {
   countByStatus,
@@ -65,7 +68,7 @@ export default async function DashboardPage() {
   );
 
   const momentumFrom = addDays(today, -13);
-  const [statsRow, missions, overdue, habits, todayLogs, quests, history, achievements, range, xpBySource, actions] =
+  const [statsRow, missions, overdue, habits, todayLogs, quests, history, achievements, range, xpBySource, actions, totals, budgets, listItems] =
     await Promise.all([
       getPlayerStats(supabase),
       getMissionsForDate(supabase, today),
@@ -78,9 +81,15 @@ export default async function DashboardPage() {
       getAnalyticsRange(supabase, momentumFrom, today, timeZone),
       getXpBySource(supabase),
       getRecentActions(supabase, 8),
+      getMoneyTotals(supabase, today.slice(0, 7)),
+      getMoneyBudgets(supabase),
+      getOpenListItems(supabase),
     ]);
 
   const stats = statsRow ?? EMPTY_STATS;
+  const monthMoney = summarizeMonth(totals, budgets, today.slice(0, 7));
+  const overLimit = monthMoney.categories.filter((row) => row.over);
+  const nextInLists = sortOpenItems(listItems).slice(0, 3);
   const counts = countByStatus(missions);
   const resolvedToday = counts.completed + counts.skipped;
   // "Next up" is the top of the user's own saved order for today — the same order
@@ -230,6 +239,35 @@ export default async function DashboardPage() {
             progress={percent(stats.quests_completed, stats.quests_completed + activeQuests.filter((q) => q.kind === "main").length)}
             hint={`${activeQuests.length} active · ${stats.subquests_completed} subquests closed · ${stats.steps_completed} steps with evidence`}
           />
+        </Panel>
+      </div>
+
+      <div className="grid">
+        <Panel>
+          <div className="stack-sm">
+            <StatTile
+              label="Spent this month"
+              value={rupees(monthMoney.spent)}
+              hint={overLimit.length ? `Over the limit: ${overLimit.map((row) => row.category).join(", ")}.` : monthMoney.income ? `${rupees(monthMoney.income)} received.` : undefined}
+            />
+            <Link className="faint" href="/money">
+              Open Money →
+            </Link>
+          </div>
+        </Panel>
+        <Panel>
+          <div className="stack-sm">
+            <p className="stat-label">Next in your lists</p>
+            {nextInLists.length === 0 ? <p className="muted">Nothing to buy, watch or read yet.</p> : null}
+            {nextInLists.map((item) => (
+              <p key={item.id} style={{ overflowWrap: "anywhere" }}>
+                {item.title} <span className="faint">{item.status === "active" ? "started" : LIST_KINDS[item.kind].label.toLowerCase()}</span>
+              </p>
+            ))}
+            <Link className="faint" href="/lists">
+              Open Lists →
+            </Link>
+          </div>
         </Panel>
       </div>
 

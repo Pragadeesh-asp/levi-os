@@ -27,6 +27,11 @@ export type ActionKind =
 export type ActionSubject = "mission" | "habit" | "profile";
 export type SideQuestStatus = "offered" | "accepted" | "completed" | "declined" | "expired";
 export type SideQuestDifficulty = "easy" | "medium" | "hard";
+export type ListKind = "buy" | "watch" | "read";
+export type ListStatus = "planned" | "active" | "done";
+export type ListFormat = "film" | "series" | "video" | "book" | "article";
+export type ListPriority = "high" | "normal" | "low";
+export type MoneyKind = "expense" | "income";
 export type AiRunKind = "side_quests" | "day_plan" | "week_review";
 
 /**
@@ -282,6 +287,94 @@ export interface Database {
         Update: never;
         Relationships: [];
       };
+      list_items: {
+        Row: {
+          id: string;
+          user_id: string;
+          kind: ListKind;
+          title: string;
+          format: ListFormat | null;
+          priority: ListPriority;
+          status: ListStatus;
+          note: string | null;
+          url: string | null;
+          price_minor: number | null;
+          progress_current: number;
+          progress_total: number | null;
+          finished_on: string | null;
+          takeaway: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          kind: ListKind;
+          title: string;
+          format?: ListFormat | null;
+          priority?: ListPriority;
+          note?: string | null;
+          url?: string | null;
+          price_minor?: number | null;
+          progress_total?: number | null;
+        };
+        /** "done" is set only by finish_list_item(). */
+        Update: {
+          title?: string;
+          format?: ListFormat | null;
+          priority?: ListPriority;
+          status?: "planned" | "active";
+          note?: string | null;
+          url?: string | null;
+          price_minor?: number | null;
+          progress_current?: number;
+          progress_total?: number | null;
+        };
+        Relationships: [];
+      };
+      money_entries: {
+        Row: {
+          id: string;
+          user_id: string;
+          kind: MoneyKind;
+          amount_minor: number;
+          category: string;
+          note: string | null;
+          entry_date: string;
+          list_item_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: { kind: MoneyKind; amount_minor: number; category: string; note?: string | null; entry_date: string };
+        Update: { kind?: MoneyKind; amount_minor?: number; category?: string; note?: string | null; entry_date?: string };
+        Relationships: [];
+      };
+      money_budgets: {
+        Row: { user_id: string; category: string; limit_minor: number; created_at: string; updated_at: string };
+        Insert: { category: string; limit_minor: number };
+        Update: { category?: string; limit_minor?: number };
+        Relationships: [];
+      };
+      savings_goals: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          target_minor: number;
+          target_date: string | null;
+          reached_on: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: { name: string; target_minor: number; target_date?: string | null };
+        Update: { name?: string; target_minor?: number; target_date?: string | null };
+        Relationships: [];
+      };
+      savings_deposits: {
+        Row: { id: string; goal_id: string; amount_minor: number; saved_on: string; created_at: string };
+        /** Written only by add_saving(). */
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       ai_runs: {
         Row: { id: number; user_id: string; kind: AiRunKind; model: string | null; ok: boolean; detail: string | null; created_at: string };
         Insert: never;
@@ -290,6 +383,19 @@ export interface Database {
       };
     };
     Views: {
+      savings_progress: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          target_minor: number;
+          target_date: string | null;
+          reached_on: string | null;
+          created_at: string;
+          saved_minor: number;
+        };
+        Relationships: [];
+      };
       quest_progress: {
         Row: {
           id: string;
@@ -498,6 +604,13 @@ export interface Database {
         Returns: number;
       };
       create_device_connection: { Args: { p_label: string }; Returns: string };
+      finish_list_item: { Args: { p_item_id: string; p_takeaway?: string | null; p_paid_minor?: number | null }; Returns: number };
+      reopen_list_item: { Args: { p_item_id: string }; Returns: undefined };
+      add_saving: { Args: { p_goal_id: string; p_amount_minor: number }; Returns: number };
+      money_totals: {
+        Args: { p_from: string; p_to: string };
+        Returns: { month: string; kind: MoneyKind; category: string; total_minor: number; entries: number }[];
+      };
       revoke_device_connection: { Args: { p_id: string }; Returns: undefined };
       accept_side_quest: { Args: { p_side_quest_id: string }; Returns: undefined };
       decline_side_quest: { Args: { p_side_quest_id: string }; Returns: undefined };

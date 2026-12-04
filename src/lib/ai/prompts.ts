@@ -19,6 +19,8 @@ export interface PlayerContext {
   habits: { name: string; currentStreak: number; scheduledToday: boolean; loggedToday: boolean }[];
   last14Days: { missionsDone: number; missionsPlanned: number; habitsLogged: number; habitsExpected: number; focusMinutes: number; xp: number };
   recentSideQuests: { title: string; status: string; category: string }[];
+  /** What they mean to read and watch. Never anything about money. */
+  readingAndWatching: { title: string; kind: "read" | "watch"; started: boolean }[];
 }
 
 export interface SideQuestOffer {
@@ -60,6 +62,9 @@ export function describeContext(c: PlayerContext): string {
   lines.push(c.habits.length
     ? `Habits: ${c.habits.slice(0, 12).map((h) => `${clip(h.name, 40)} (streak ${h.currentStreak}${h.scheduledToday ? (h.loggedToday ? ", done today" : ", due today") : ""})`).join("; ")}.`
     : "Habits: none yet.");
+  if (c.readingAndWatching.length) {
+    lines.push(`Their reading and watching list: ${c.readingAndWatching.slice(0, 10).map((i) => `${clip(i.title, 60)} [to ${i.kind}${i.started ? ", started" : ""}]`).join("; ")}.`);
+  }
   if (c.recentSideQuests.length) lines.push(`Recent side quests (do not repeat): ${c.recentSideQuests.slice(0, 15).map((s) => `${clip(s.title, 50)} [${s.status}]`).join("; ")}.`);
   return lines.join("\n");
 }
