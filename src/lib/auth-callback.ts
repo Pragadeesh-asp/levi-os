@@ -12,14 +12,15 @@
  * proves the request came from this browser is not there.
  */
 
-export const SIGN_IN_PROBLEMS = ["link_expired", "different_browser", "sign_in_failed"] as const;
+export const SIGN_IN_PROBLEMS = ["link_expired", "different_browser", "not_allowed", "sign_in_failed"] as const;
 
 export type SignInProblem = (typeof SIGN_IN_PROBLEMS)[number];
 
 const MESSAGES: Record<SignInProblem, string> = {
   link_expired: "That sign-in link has expired or was already used. Send yourself a new one below.",
   different_browser:
-    "That link was opened in a different browser from the one that asked for it, or a newer link replaced it. Open the latest email in the same browser, or send a new link below.",
+    "That link was opened in a different browser from the one that asked for it, or a newer link replaced it. Open the latest email in the same browser, or send a new one and paste its link below.",
+  not_allowed: "This LEVI Leveling belongs to someone else. That account can't use it.",
   sign_in_failed: "Sign-in didn't finish. Send yourself a new link below.",
 };
 

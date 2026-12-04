@@ -5,6 +5,7 @@ import { failure, success, type ActionResult } from "@/lib/action-result";
 import { requireUser } from "@/lib/auth";
 import { connectCode } from "@/lib/connect-code";
 import { cleanId, cleanOptionalText, cleanTimeZone } from "@/lib/input-validation";
+import { cleanNewPassword } from "@/lib/sign-in";
 import { supabaseProjectUrl } from "@/lib/supabase/project-url";
 
 /** Time zone is validated against the database's own tz database, server-side. */
@@ -35,6 +36,19 @@ export async function saveDisplayName(_state: ActionResult | null, formData: For
     return success("Display name saved.");
   } catch (error) {
     return failure(error, "The display name could not be saved.");
+  }
+}
+
+export async function savePassword(_state: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  try {
+    const { supabase } = await requireUser();
+    const password = cleanNewPassword(formData.get("password"), formData.get("repeated"));
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error?.code === "reauthentication_needed") throw new Error("Sign out, sign in again with an email link, then set the password.");
+    if (error) throw new Error(error.message);
+    return success("Password saved. Use it on your other devices.");
+  } catch (error) {
+    return failure(error, "The password could not be saved.");
   }
 }
 

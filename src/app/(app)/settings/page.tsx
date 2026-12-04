@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/ActionForm";
 import { DeviceConnections } from "@/components/DeviceConnections";
+import { InstallPanel } from "@/components/Install";
 import { ConfigurationNotice, Field, PageHeader, Panel, SignedOutState } from "@/components/ui";
 import { getSessionContext, isSupabaseConfigured } from "@/lib/queries";
-import { isAiConfigured } from "@/lib/ai/client";
+import { aiSetupHint, isAiConfigured } from "@/lib/ai/client";
 import { getAiPreferences } from "@/lib/ai/context";
 import { saveAiPreferences } from "../side-quests/actions";
-import { saveDisplayName, saveTimeZone } from "./actions";
+import { MIN_PASSWORD_LENGTH } from "@/lib/sign-in";
+import { saveDisplayName, savePassword, saveTimeZone } from "./actions";
 
 export const metadata: Metadata = { title: "Settings · LEVI Leveling" };
 
@@ -116,7 +118,7 @@ export default async function SettingsPage() {
           <h2>What are you into?</h2>
           <p className="muted">
             Side quests and day plans are chosen from these, plus your quests, missions, habits and the last 14 days.
-            {aiReady ? " AI is connected through FreeLLMAPI." : " AI is not connected yet: add FREELLMAPI_API_KEY to .env.local and restart LEVI Leveling."}
+            {aiReady ? " AI is connected." : ` AI is not connected yet. ${aiSetupHint()}`}
           </p>
           <ActionForm action={saveAiPreferences} submitLabel="Save AI preferences" resetOnSuccess={false}>
             <Field label="Interests" htmlFor="ai-interests" hint="Comma-separated, up to 20 (e.g. rust, piano, running, sci-fi books).">
@@ -133,6 +135,48 @@ export default async function SettingsPage() {
               Offer side quests automatically when I open Today
             </label>
           </ActionForm>
+        </div>
+      </Panel>
+
+      <Panel>
+        <div className="stack-sm" id="devices">
+          <p className="eyebrow">Your devices</p>
+          <h2>Install it on your phone, tablet and computers</h2>
+          <InstallPanel />
+        </div>
+      </Panel>
+
+      <Panel>
+        <div className="stack-sm" id="password">
+          <p className="eyebrow">Sign-in</p>
+          <h2>Set a password</h2>
+          <p className="muted">
+            Optional, and the easiest way to sign in on several devices. Email links keep working. Setting it again
+            replaces the old one.
+          </p>
+          <ActionForm action={savePassword} submitLabel="Save password">
+            <div className="field-row">
+              <Field label="New password" htmlFor="new-password" hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}>
+                <input id="new-password" name="password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} />
+              </Field>
+              <Field label="Repeat it" htmlFor="repeat-password">
+                <input id="repeat-password" name="repeated" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} />
+              </Field>
+            </div>
+          </ActionForm>
+        </div>
+      </Panel>
+
+      <Panel>
+        <div className="row-between">
+          <div className="stack-sm">
+            <p className="eyebrow">Your data</p>
+            <h2>Download a copy</h2>
+            <p className="muted">One file with every quest, mission, habit, focus session and XP record you saved.</p>
+          </div>
+          <a className="button secondary" href="/settings/export" download>
+            Download
+          </a>
         </div>
       </Panel>
 

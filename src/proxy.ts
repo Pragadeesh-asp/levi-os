@@ -51,6 +51,6 @@ export const config = {
      * Every route except static assets and images, so pages, route handlers
      * (the magic-link callback and sign-out) and Server Functions all get refresh.
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js$|offline\\.html$|manifest\\.webmanifest$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

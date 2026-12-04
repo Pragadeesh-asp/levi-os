@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>No connection · LEVI Leveling</title>
+<style>
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; color: #1d1a4a; background: #fff; font: 16px/1.55 -apple-system, "Segoe UI", system-ui, sans-serif; text-align: center; }
+  img { width: 84px; height: 84px; }
+  h1 { font-size: 1.6rem; font-style: italic; margin: 16px 0 8px; }
+  p { color: #5e5a8c; margin: 0 auto 22px; max-width: 34ch; }
+  button { padding: 11px 22px; font: italic 800 1rem system-ui, sans-serif; color: inherit; background: #fff; border: 3px solid #1d1a4a; border-radius: 15px; box-shadow: 6px 7px 0 #b8b3ff; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/icons/icon-192.png" alt="">
+  <h1>You're offline</h1>
+  <p>LEVI Leveling needs a connection to load your day. Everything you saved is safe.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+</main>
+<script>addEventListener("online", () => location.reload());</script>
+</body>
+</html>

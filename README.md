@@ -17,7 +17,8 @@ from it, and nothing is ever hard-coded or sampled.
 
 ## What works today
 
-- **Auth** — passwordless magic link, session-guarded app shell.
+- **Auth** — email link, code or password; only the owner's email gets in ([`docs/ONLINE.md`](docs/ONLINE.md)).
+- **Every device** — installs on Windows, macOS, Linux, Android, iOS and iPadOS.
 - **Today** (`/dashboard`, formerly "Command Center") — level, XP progress, today's missions, habits due,
   active quests, recent XP and achievements, plus a 14-day momentum trend, XP by source and
   recent activity, all from real records.

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
  */
 export async function POST(request: Request) {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  // "local": the default signs out every device, not just this one.
+  await supabase.auth.signOut({ scope: "local" });
   return NextResponse.redirect(new URL("/login", request.url), { status: 303 });
 }

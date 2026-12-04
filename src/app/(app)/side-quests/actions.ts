@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { failure, success, type ActionResult } from "@/lib/action-result";
 import { buildPlayerContext, getAiPreferences, getSideQuests } from "@/lib/ai/context";
-import { AiError, chat, isAiConfigured } from "@/lib/ai/client";
+import { AiError, aiSetupHint, chat, isAiConfigured } from "@/lib/ai/client";
 import { dayPlanMessages, parseDayPlan, parseSideQuests, parseWeekReview, sideQuestMessages, weekReviewMessages, type DayPlanItem, type WeekReview } from "@/lib/ai/prompts";
 import { revalidateStats, runAchievementSweep } from "@/lib/auth";
 import { cleanId } from "@/lib/input-validation";
@@ -49,7 +49,7 @@ async function offerNewSideQuests(count?: number): Promise<number> {
 /** "Suggest side quests" button. */
 export async function suggestSideQuests(): Promise<ActionResult> {
   try {
-    if (!isAiConfigured()) throw new AiError("AI is not set up. Add FREELLMAPI_API_KEY to .env.local and restart LEVI Leveling.");
+    if (!isAiConfigured()) throw new AiError(`AI is not set up. ${aiSetupHint()}`);
     const offered = await offerNewSideQuests();
     revalidateSideQuests();
     return offered > 0

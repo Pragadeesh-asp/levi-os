@@ -185,7 +185,8 @@ code {
   background: var(--surface);
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
 }
 
 .shell {
@@ -201,23 +202,67 @@ code {
   .shell { padding: 32px 28px 80px; }
 }
 
-.mobile-nav {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--edge);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(8px);
-  scrollbar-width: none;
+/* Phones and upright tablets: the bar sits at the bottom, clear of the home bar. */
+.tabbar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  border-top: var(--line-thin) solid var(--ink);
+  background: var(--surface);
 }
-.mobile-nav::-webkit-scrollbar { display: none; }
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 50px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-muted);
+  font: 700 0.72rem/1.2 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab[aria-current="page"], .tab[data-current] { color: var(--ink); background: var(--accent-soft); font-weight: 800; }
+.tab:active { background: var(--accent-soft); }
 
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 85dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: var(--line-thin) solid var(--ink);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+.sheet[open] { animation: sheet-up 220ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+.sheet::backdrop { background: #1d1a4a80; }
+.sheet-body { display: grid; gap: 14px; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); }
+.sheet-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sheet-links .nav-link { min-height: 48px; border-color: var(--edge-strong); }
+.sheet-links .nav-link[aria-current="page"] { border-color: var(--ink); }
+@keyframes sheet-up { from { transform: translateY(40%); opacity: 0.4; } }
+
+.login { max-width: 500px; padding-top: max(48px, 10dvh); }
+
+@media (max-width: 899px) {
+  .shell {
+    padding: calc(20px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  }
+  .login { padding-top: calc(40px + env(safe-area-inset-top)); }
+}
 @media (min-width: 900px) {
-  .mobile-nav { display: none; }
+  .tabbar, .sheet { display: none; }
 }
 
 .brand {
@@ -251,7 +296,6 @@ code {
   flex-direction: column;
   gap: 6px;
 }
-.mobile-nav .nav { flex-direction: row; gap: 6px; }
 
 .nav-link {
   display: flex;
@@ -598,6 +642,7 @@ details.utility > summary:hover { color: var(--ink); }
   bottom: 24px;
   z-index: 60;
 }
+@media (max-width: 899px) { .levi-toast { bottom: calc(86px + env(safe-area-inset-bottom)); } }
 .levi-toast::part(toast) { width: max-content; max-width: calc(100vw - 48px); }
 
 /* ==========================================================================
@@ -627,3 +672,12 @@ details.utility > summary:hover { color: var(--ink); }
 .levelup-card h1 { font-size: 1.6rem; }
 @keyframes levelup-fade { from { opacity: 0; } }
 @keyframes levelup-pop { from { transform: scale(0.6) rotate(-4deg); opacity: 0; } }
+
+/* Last, so it wins over the sizes above. Touch screens: iOS zooms the page when a field's text is under 16px, and small buttons
+   need a finger-sized target. */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px; }
+  .button.tiny { min-height: 40px; padding-inline: 14px; }
+  .check-chip span { padding: 9px 15px; }
+  details.utility > summary { padding: 11px 0; }
+}

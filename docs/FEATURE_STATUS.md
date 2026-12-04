@@ -17,6 +17,10 @@ _Last verified: 2026-10-18. Commands: `npm run lint` · `npm run typecheck` · `
 | Supabase client/server adapters | ✅ | `src/lib/supabase/{client,server}.ts` |
 | Magic-link auth | ✅ | `src/app/login/page.tsx`, `/auth/callback`; session-guarded layout |
 | Sign out | ✅ | `POST /auth/signout` → redirect `/login` (POST only, never GET) |
+| Sign-in for installed apps | ✅ | code or pasted link, and password: `src/app/login/actions.ts`, `src/lib/sign-in.ts` (tests). Not yet used against the live project |
+| Owner-only access | ✅ | `LEVI_OWNER_EMAIL`, checked by every page and action; closed by default online |
+| Installable on all platforms | ✅ | `src/app/manifest.ts`, `public/sw.js`, bottom bar on phones; see `docs/ONLINE.md`. Not yet installed on a real phone |
+| Download my data | ✅ | `/settings/export`, `src/lib/export.ts` |
 | Failed sign-in links explained | ✅ | `/auth/callback` redirects to `/login?problem=…` (expired, different browser, generic); `src/lib/auth-callback.test.ts` (5 tests). Not yet clicked through against a live Supabase project |
 | Session refresh proxy | ✅ | `src/proxy.ts` refreshes the Supabase session before every request; `src/proxy.test.ts` (7 tests) |
 | Unconfigured setup notice | ✅ | `ConfigurationNotice` instead of a crash |

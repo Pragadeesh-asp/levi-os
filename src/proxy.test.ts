@@ -135,7 +135,7 @@ describe("proxy matcher", () => {
   });
 
   it("skips static files, the image optimizer and icons", () => {
-    for (const url of ["/_next/static/chunks/main.js", "/_next/image?url=%2Fphoto.png&w=64", "/favicon.ico", "/photo.png", "/logo.svg"]) {
+    for (const url of ["/_next/static/chunks/main.js", "/_next/image?url=%2Fphoto.png&w=64", "/favicon.ico", "/photo.png", "/logo.svg", "/sw.js", "/offline.html", "/manifest.webmanifest"]) {
       expect(unstable_doesMiddlewareMatch({ config, url }), url).toBe(false);
     }
   });
