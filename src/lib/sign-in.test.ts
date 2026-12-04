@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanNewPassword, explainSignInError, isAllowedEmail, parseEmailSecret } from "./sign-in";
+import { cleanNewPassword, explainSignInError, isAllowedEmail, notAllowedProblem, parseEmailSecret } from "./sign-in";
 
 describe("parseEmailSecret", () => {
   it("accepts a code, with or without spaces", () => {
@@ -34,6 +34,12 @@ describe("isAllowedEmail", () => {
     expect(isAllowedEmail("me@example.test", { VERCEL: "1" })).toBe(false);
     expect(isAllowedEmail("me@example.test", { VERCEL: "1", LEVI_OWNER_EMAIL: " , " })).toBe(false);
   });
+});
+
+it("forgives quotes and tells a missing owner from a different one", () => {
+  expect(isAllowedEmail("me@example.test", { VERCEL: "1", LEVI_OWNER_EMAIL: ' "me@example.test" ' })).toBe(true);
+  expect(notAllowedProblem({ LEVI_OWNER_EMAIL: "" })).toBe("owner_missing");
+  expect(notAllowedProblem({ LEVI_OWNER_EMAIL: "me@example.test" })).toBe("not_allowed");
 });
 
 describe("cleanNewPassword", () => {

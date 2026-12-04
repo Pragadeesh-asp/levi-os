@@ -28,10 +28,20 @@ export function parseEmailSecret(input: unknown): EmailSecret | null {
  * empty; online (Vercel sets VERCEL) an empty value lets nobody in, so a forgotten setting
  * never opens the app to strangers.
  */
+function ownerEmails(env: Record<string, string | undefined>): string[] {
+  // Quotes survive when a value is pasted from a .env file.
+  return (env.LEVI_OWNER_EMAIL ?? "").split(",").map((entry) => entry.replace(/["'\s]/g, "").toLowerCase()).filter(Boolean);
+}
+
 export function isAllowedEmail(email: string | null | undefined, env: Record<string, string | undefined> = process.env): boolean {
-  const allowed = (env.LEVI_OWNER_EMAIL ?? "").split(",").map((entry) => entry.trim().toLowerCase()).filter(Boolean);
+  const allowed = ownerEmails(env);
   if (allowed.length === 0) return !env.VERCEL;
   return Boolean(email && allowed.includes(email.trim().toLowerCase()));
+}
+
+/** Why a correct sign-in was turned away: a setting nobody filled in, or a different account. */
+export function notAllowedProblem(env: Record<string, string | undefined> = process.env): "owner_missing" | "not_allowed" {
+  return ownerEmails(env).length === 0 ? "owner_missing" : "not_allowed";
 }
 
 export const MIN_PASSWORD_LENGTH = 12;

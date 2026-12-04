@@ -2,7 +2,8 @@
 
 import type { Route } from "next";
 import { redirect } from "next/navigation";
-import { explainSignInError, isAllowedEmail, parseEmailSecret } from "@/lib/sign-in";
+import { signInProblemMessage } from "@/lib/auth-callback";
+import { explainSignInError, isAllowedEmail, notAllowedProblem, parseEmailSecret } from "@/lib/sign-in";
 import { createClient } from "@/lib/supabase/server";
 
 export interface SignInResult {
@@ -13,7 +14,9 @@ function readEmail(formData: FormData): string {
   return String(formData.get("email") ?? "").trim();
 }
 
-const NOT_ALLOWED = "This LEVI Leveling belongs to someone else. That account can't use it.";
+function notAllowed(): SignInResult {
+  return { error: signInProblemMessage(notAllowedProblem()) ?? "That account can't use this LEVI Leveling." };
+}
 
 /** A forgotten password: the emailed code or pasted link signs in and opens the new-password form. */
 export async function signInWithEmailSecret(_state: SignInResult | null, formData: FormData): Promise<SignInResult> {
@@ -29,7 +32,7 @@ export async function signInWithEmailSecret(_state: SignInResult | null, formDat
   if (error) return { error: explainSignInError(error.code, error.message) };
   if (!isAllowedEmail(data.user?.email)) {
     await supabase.auth.signOut({ scope: "local" });
-    return { error: NOT_ALLOWED };
+    return notAllowed();
   }
   redirect("/settings#password" as Route);
 }
@@ -40,7 +43,7 @@ export async function signInWithPassword(_state: SignInResult | null, formData: 
   if (error) return { error: explainSignInError(error.code, error.message) };
   if (!isAllowedEmail(data.user.email)) {
     await supabase.auth.signOut({ scope: "local" });
-    return { error: NOT_ALLOWED };
+    return notAllowed();
   }
   redirect("/dashboard");
 }
