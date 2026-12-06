@@ -14,6 +14,8 @@ describe("parseQuickAdd", () => {
     ["spent 450 on Hotwheels", { kind: "expense", amountMinor: 45_000, category: "hot wheels" }],
     ["majorette car games 600", { kind: "expense", amountMinor: 60_000, category: "majorette" }],
     ["spent 250 on majorrate", { kind: "expense", amountMinor: 25_000, category: "majorette" }],
+    ["games 999", { kind: "expense", text: "games", amountMinor: 99_900, category: "games" }],
+    ["spent 499 on a ps5 game", { kind: "expense", amountMinor: 49_900, category: "games" }],
     ["petrol 500", { kind: "expense", text: "petrol", amountMinor: 50_000, category: "petrol" }],
     ["paid 1,000 for fuel", { kind: "expense", amountMinor: 100_000, category: "petrol" }],
     ["snacks 60", { kind: "expense", text: "snacks", amountMinor: 6_000, category: "snacks" }],
