@@ -52,8 +52,8 @@ export default function AppError({ error, retry }: { error: Error & { digest?: s
           <button className="button" type="button" onClick={() => retry()}>
             Try again
           </button>
-          <a className="button secondary" href="/dashboard">
-            Back to Today
+          <a className="button secondary" href="/home">
+            Back to Home
           </a>
         </div>
         {error.digest ? <p className="faint">Reference: {error.digest}</p> : null}

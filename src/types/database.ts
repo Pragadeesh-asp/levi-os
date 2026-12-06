@@ -348,6 +348,14 @@ export interface Database {
         Update: { kind?: MoneyKind; amount_minor?: number; category?: string; note?: string | null; entry_date?: string };
         Relationships: [];
       };
+      money_shares: {
+        Row: { id: string; user_id: string; entry_id: string; person: string; amount_minor: number; settled_on: string | null; created_at: string };
+        /** Written only by split_bill(). */
+        Insert: never;
+        /** Only whether it was paid back. */
+        Update: { settled_on?: string | null };
+        Relationships: [];
+      };
       money_budgets: {
         Row: { user_id: string; category: string; limit_minor: number; created_at: string; updated_at: string };
         Insert: { category: string; limit_minor: number };
@@ -704,6 +712,10 @@ export interface Database {
       finish_list_item: { Args: { p_item_id: string; p_takeaway?: string | null; p_paid_minor?: number | null }; Returns: number };
       reopen_list_item: { Args: { p_item_id: string }; Returns: undefined };
       add_saving: { Args: { p_goal_id: string; p_amount_minor: number }; Returns: number };
+      split_bill: {
+        Args: { p_total_minor: number; p_people: string[]; p_category?: string | null; p_note?: string | null; p_date?: string | null };
+        Returns: string;
+      };
       money_totals: {
         Args: { p_from: string; p_to: string };
         Returns: { month: string; kind: MoneyKind; category: string; total_minor: number; entries: number }[];

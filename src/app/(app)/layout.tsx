@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { MobileNav, SidebarNav } from "@/components/nav";
+import { HubStrip, MobileNav, SidebarNav } from "@/components/nav";
 import { AchievementToast, SakugaScripts } from "@/components/Sakuga";
 import { QuickAdd } from "@/components/QuickAdd";
 import { LevelUpMoment } from "@/components/LevelUpMoment";
@@ -43,6 +43,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <div style={{ flex: "1 1 auto", minWidth: 0 }}>
         <MobileNav />
         <main id="main" className="shell">
+          <HubStrip />
           {children}
         </main>
       </div>

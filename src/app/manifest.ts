@@ -7,7 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "LEVI Leveling",
     short_name: "Leveling",
     description: "Quests, missions, habits and levels from real records.",
-    start_url: "/dashboard",
+    // The id stays as first installed, so existing installs keep working.
+    start_url: "/home",
     scope: "/",
     display: "standalone",
     background_color: "#ffffff",
