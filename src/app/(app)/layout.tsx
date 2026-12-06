@@ -3,6 +3,8 @@ import { MobileNav, SidebarNav } from "@/components/nav";
 import { AchievementToast, SakugaScripts } from "@/components/Sakuga";
 import { QuickAdd } from "@/components/QuickAdd";
 import { LevelUpMoment } from "@/components/LevelUpMoment";
+import { Alive } from "@/components/Alive";
+import { SectionScope } from "@/components/Section";
 import { getPlayerStats, getSessionContext, isSupabaseConfigured } from "@/lib/queries";
 
 /**
@@ -33,7 +35,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const level = await getPlayerStats(session.supabase).then((stats) => stats?.level ?? null, () => null);
 
   return (
-    <div className="app">
+    <SectionScope>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -49,6 +51,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <QuickAdd today={session.today} />
       <AchievementToast />
       <LevelUpMoment level={level} />
-    </div>
+      <Alive />
+    </SectionScope>
   );
 }
