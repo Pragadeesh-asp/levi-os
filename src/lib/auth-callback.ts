@@ -20,7 +20,7 @@ const MESSAGES: Record<SignInProblem, string> = {
   link_expired: "That sign-in link has expired or was already used. Under “Forgot your password” you can send a new one.",
   different_browser:
     "That link was opened in a different browser from the one that asked for it, or a newer link replaced it. Open the latest email in the same browser, or paste its link under “Forgot your password”.",
-  not_allowed: "Your sign-in is right, but this LEVI Leveling belongs to a different account.",
+  not_allowed: "Your sign-in is right, but this LEVI Leveling is private and your account isn't on its list.",
   sign_in_failed: "Sign-in didn't finish. Try again, or use “Forgot your password”.",
 };
 

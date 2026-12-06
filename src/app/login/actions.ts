@@ -1,9 +1,10 @@
 "use server";
 
 import type { Route } from "next";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { signInProblemMessage } from "@/lib/auth-callback";
-import { explainSignInError, isAllowedUser, parseEmailSecret } from "@/lib/sign-in";
+import { cleanNewPassword, explainSignInError, isAllowedUser, parseEmailSecret } from "@/lib/sign-in";
 import { createClient } from "@/lib/supabase/server";
 
 export interface SignInResult {
@@ -35,6 +36,44 @@ export async function signInWithEmailSecret(_state: SignInResult | null, formDat
     return notAllowed();
   }
   redirect("/settings#password" as Route);
+}
+
+export interface SignUpResult {
+  error?: string;
+  /** Set when Supabase emailed a confirmation link instead of signing in straight away. */
+  sent?: string;
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** A new account. With email confirmation on, the link in the email finishes it at /auth/callback. */
+export async function createAccount(_state: SignUpResult | null, formData: FormData): Promise<SignUpResult> {
+  const email = readEmail(formData);
+  if (!EMAIL.test(email) || email.length > 254) return { error: "Enter your email address, like you@example.com." };
+  let password: string;
+  try {
+    password = cleanNewPassword(formData.get("password"), formData.get("repeat"));
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Check your password." };
+  }
+  const head = await headers();
+  const origin = head.get("origin") ?? `${head.get("x-forwarded-proto") ?? "https"}://${head.get("host")}`;
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${origin}/auth/callback?next=home` } });
+  if (error) {
+    if (error.code === "signup_disabled") return { error: "New accounts are switched off right now." };
+    return { error: explainSignInError(error.code, error.message) };
+  }
+  if (data.session) {
+    if (!isAllowedUser(data.user)) {
+      await supabase.auth.signOut({ scope: "local" });
+      return notAllowed();
+    }
+    redirect("/home");
+  }
+  return {
+    sent: `Almost there! Open the link we emailed to ${email}, in this browser, to finish. Nothing there? Check spam. Already have an account? Sign in instead.`,
+  };
 }
 
 export async function signInWithPassword(_state: SignInResult | null, formData: FormData): Promise<SignInResult> {

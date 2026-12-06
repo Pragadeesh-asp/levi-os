@@ -1092,3 +1092,9 @@ details.utility > summary:hover { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .quick-spend-button, .quick-spend-button:hover, .quick-spend-button:active, .quick-spend-button[aria-pressed="true"] { transition: none; transform: none; }
 }
+
+/* Sign in or create an account */
+.login-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.login-tabs button { min-height: 40px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); font: 800 0.9rem var(--font); cursor: pointer; }
+.login-tabs button:hover { background: var(--sec-soft); }
+.login-tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }

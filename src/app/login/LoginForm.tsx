@@ -5,7 +5,8 @@ import { Levi } from "@/components/Levi";
 import type { Mood } from "@/lib/chat/cards";
 import { explainSignInError } from "@/lib/sign-in";
 import { createClient } from "@/lib/supabase/client";
-import { signInWithEmailSecret, signInWithPassword } from "./actions";
+import { MIN_PASSWORD_LENGTH } from "@/lib/sign-in";
+import { createAccount, signInWithEmailSecret, signInWithPassword } from "./actions";
 
 /**
  * Email and password on every device. "Forgot your password?" is the only thing that sends
@@ -19,6 +20,8 @@ export function LoginForm({ notice }: { notice: string | null }) {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [passwordState, passwordAction, signingIn] = useActionState(signInWithPassword, null);
   const [secretState, secretAction, checking] = useActionState(signInWithEmailSecret, null);
+  const [signUpState, signUpAction, creating] = useActionState(createAccount, null);
+  const [mode, setMode] = useState<"in" | "up">("in");
 
   async function sendResetEmail() {
     if (!email.trim()) {
@@ -50,6 +53,21 @@ export function LoginForm({ notice }: { notice: string | null }) {
 
   // A failed sign-in: Levi stops cheering and says so.
   useEffect(() => {
+    if (!signUpState) return;
+    /* eslint-disable react-hooks/set-state-in-effect -- reacting to the sign-up result */
+    setMood(signUpState.sent ? "cheer" : "think");
+    setBubble(signUpState.sent ? "Check your email, then we start levelling!" : "Hmm, something needs fixing. Have a look?");
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [signUpState]);
+
+  const switchTo = (next: "in" | "up") => {
+    setMode(next);
+    setShowPassword(false);
+    setMood(next === "up" ? "cheer" : "hi");
+    setBubble(next === "up" ? "A new player! I'm Levi. Let's make your account!" : "Hi! I'm Levi. Welcome back!");
+  };
+
+  useEffect(() => {
     if (!passwordState) return;
     /* eslint-disable react-hooks/set-state-in-effect -- reacting to the sign-in result */
     setMood("think");
@@ -71,6 +89,25 @@ export function LoginForm({ notice }: { notice: string | null }) {
     setBubble("Yay, you're back!");
     setEntrance((n) => n + 1);
   };
+
+
+  const eyeButton = (
+    <button
+      type="button"
+      className="login-eye"
+      aria-label={showPassword ? "Hide password" : "Show password"}
+      aria-pressed={showPassword}
+      onClick={() => {
+        setShowPassword(!showPassword);
+        setMood(showPassword ? "shy" : "think");
+      }}
+    >
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0" />
+        {showPassword ? <path d="M4 4l16 16" /> : null}
+      </svg>
+    </button>
+  );
 
   return (
     <main className="login-screen">
@@ -103,9 +140,41 @@ export function LoginForm({ notice }: { notice: string | null }) {
 
       <section className="login-panel">
         <p className="login-bubble" role="status">{bubble}</p>
-        <h1>Welcome back</h1>
+        <div className="login-tabs" role="group" aria-label="Sign in or create an account">
+          <button type="button" aria-pressed={mode === "in"} onClick={() => switchTo("in")}>Sign in</button>
+          <button type="button" aria-pressed={mode === "up"} onClick={() => switchTo("up")}>New here? Create account</button>
+        </div>
+        <h1>{mode === "in" ? "Welcome back" : "Join LEVI Leveling"}</h1>
         {notice ? <p className="notice error" role="alert">{notice}</p> : null}
 
+        {mode === "up" ? (
+          <form action={signUpAction} className="stack-sm">
+            <div className="login-field">
+              <label htmlFor="new-email">Email</label>
+              <div className="login-box">
+                <input id="new-email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} />
+              </div>
+            </div>
+            <div className="login-field">
+              <label htmlFor="new-password">Password (at least {MIN_PASSWORD_LENGTH} characters)</label>
+              <div className="login-box">
+                <input id="new-password" name="password" type={showPassword ? "text" : "password"} required minLength={MIN_PASSWORD_LENGTH} maxLength={72} autoComplete="new-password" placeholder="Make it long" onFocus={onPasswordFocus} onBlur={onPasswordBlur} />
+                {eyeButton}
+              </div>
+            </div>
+            <div className="login-field">
+              <label htmlFor="new-repeat">Password again</label>
+              <div className="login-box">
+                <input id="new-repeat" name="repeat" type={showPassword ? "text" : "password"} required minLength={MIN_PASSWORD_LENGTH} maxLength={72} autoComplete="new-password" placeholder="Same as above" onFocus={onPasswordFocus} onBlur={onPasswordBlur} />
+              </div>
+            </div>
+            <button className="login-go" type="submit" disabled={creating}>{creating ? "CREATING…" : "START LEVELING!"}</button>
+            {signUpState?.error ? <p className="notice error" role="alert">{signUpState.error}</p> : null}
+            {signUpState?.sent ? <p className="notice success" role="status">{signUpState.sent}</p> : null}
+            <p className="faint">Your records are yours alone: nobody else who signs up can see them.</p>
+          </form>
+        ) : (
+          <>
         <form action={passwordAction} onSubmit={onSubmit} className="stack-sm">
           <div className="login-field">
             <label htmlFor="email">Email</label>
@@ -117,21 +186,7 @@ export function LoginForm({ notice }: { notice: string | null }) {
             <label htmlFor="password">Password</label>
             <div className="login-box">
               <input id="password" name="password" type={showPassword ? "text" : "password"} required autoComplete="current-password" placeholder="Your password" onFocus={onPasswordFocus} onBlur={onPasswordBlur} />
-              <button
-                type="button"
-                className="login-eye"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                aria-pressed={showPassword}
-                onClick={() => {
-                  setShowPassword(!showPassword);
-                  setMood(showPassword ? "shy" : "think");
-                }}
-              >
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0" />
-                  {showPassword ? <path d="M4 4l16 16" /> : null}
-                </svg>
-              </button>
+              {eyeButton}
             </div>
           </div>
           <button className="login-go" type="submit" disabled={signingIn}>{signingIn ? "SIGNING IN…" : "LET'S GO!"}</button>
@@ -159,6 +214,8 @@ export function LoginForm({ notice }: { notice: string | null }) {
             </form>
           </div>
         </details>
+          </>
+        )}
       </section>
 
       {entrance ? (

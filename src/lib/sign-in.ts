@@ -30,8 +30,9 @@ export const OWNER_ID = "f1cdcb62-c42a-42f1-b02d-2c13eb8b995b";
 
 /**
  * Whether this account may use this copy of LEVI Leveling.
- * Online (Vercel sets VERCEL) that is the owner, plus any addresses in LEVI_OWNER_EMAIL,
- * separated by commas. On a PC everyone with an account may, unless LEVI_OWNER_EMAIL is set.
+ * Anyone with an account may: everyone sees only their own records, which the database
+ * enforces. To keep a copy private, list the allowed addresses in LEVI_OWNER_EMAIL,
+ * separated by commas; then only the owner and those addresses get in.
  */
 export function isAllowedUser(
   user: { id: string; email?: string } | null | undefined,
@@ -40,7 +41,7 @@ export function isAllowedUser(
   if (!user) return false;
   // Quotes survive when a value is pasted from a .env file.
   const emails = (env.LEVI_OWNER_EMAIL ?? "").split(",").map((entry) => entry.replace(/["'\s]/g, "").toLowerCase()).filter(Boolean);
-  if (emails.length === 0 && !env.VERCEL) return true;
+  if (emails.length === 0) return true;
   return user.id === OWNER_ID || Boolean(user.email && emails.includes(user.email.trim().toLowerCase()));
 }
 
@@ -66,6 +67,15 @@ export function explainSignInError(code: string | undefined, message: string): s
       return "An email was sent a moment ago. Check your inbox and spam, or wait a minute and try again. After several emails the wait is about an hour.";
     case "over_request_rate_limit":
       return "Too many attempts. Wait a few minutes and try again.";
+    case "user_already_exists":
+    case "email_exists":
+      return "There's already an account for that email. Sign in instead, or use “Forgot your password”.";
+    case "weak_password":
+      return "Pick a harder-to-guess password: longer, with a mix of words, numbers or symbols.";
+    case "email_address_invalid":
+      return "That email address doesn't look right. Check it and try again.";
+    case "email_address_not_authorized":
+      return "Sign-up emails can't be sent to that address yet. Ask the owner to set up email sending in Supabase.";
     case "otp_disabled":
     case "signup_disabled":
     case "user_not_found":

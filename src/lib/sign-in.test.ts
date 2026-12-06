@@ -24,8 +24,8 @@ describe("isAllowedUser", () => {
   const owner = { id: OWNER_ID, email: "owner@example.test" };
   const other = { id: "00000000-0000-4000-8000-000000000001", email: "Other@Example.test" };
 
-  it("online, lets the owner in without any setting and nobody else", () => {
-    for (const env of [{ VERCEL: "1" }, { VERCEL: "1", LEVI_OWNER_EMAIL: " , " }, { VERCEL: "1", LEVI_OWNER_EMAIL: "typo@example.test" }]) {
+  it("when addresses are listed, lets the owner in and nobody unlisted", () => {
+    for (const env of [{ VERCEL: "1", LEVI_OWNER_EMAIL: "typo@example.test" }, { LEVI_OWNER_EMAIL: "typo@example.test" }]) {
       expect(isAllowedUser(owner, env)).toBe(true);
       expect(isAllowedUser(other, env)).toBe(false);
       expect(isAllowedUser(null, env)).toBe(false);
@@ -37,8 +37,10 @@ describe("isAllowedUser", () => {
     expect(isAllowedUser({ id: other.id }, { VERCEL: "1", LEVI_OWNER_EMAIL: "other@example.test" })).toBe(false);
   });
 
-  it("is open on a PC unless addresses are listed", () => {
+  it("is open to every account unless addresses are listed", () => {
     expect(isAllowedUser(other, {})).toBe(true);
+    expect(isAllowedUser(other, { VERCEL: "1" })).toBe(true);
+    expect(isAllowedUser(null, { VERCEL: "1" })).toBe(false);
     expect(isAllowedUser(other, { LEVI_OWNER_EMAIL: "me@example.test" })).toBe(false);
   });
 });

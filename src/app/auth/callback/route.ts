@@ -10,8 +10,9 @@ function toLogin(origin: string, problem: SignInProblem) {
 }
 
 /**
- * Magic-link landing point. A successful exchange goes to the new-password form; a rejected or
- * failed link goes back to `/login` with a reason instead of failing silently.
+ * Email-link landing point. A new account's confirmation (`?next=home`) goes to Home, a
+ * forgotten-password link to the new-password form; a rejected or failed link goes back to
+ * `/login` with a reason instead of failing silently.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -29,6 +30,6 @@ export async function GET(request: Request) {
       return toLogin(url.origin, "not_allowed");
     }
   }
-  // Links are only sent for a forgotten password, so the next step is choosing a new one.
-  return NextResponse.redirect(new URL("/settings#password", url.origin));
+  // A new account's confirmation link goes straight in; a forgotten-password link goes on to a new password.
+  return NextResponse.redirect(new URL(url.searchParams.get("next") === "home" ? "/home" : "/settings#password", url.origin));
 }
