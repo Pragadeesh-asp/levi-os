@@ -51,7 +51,7 @@ export function LevelUpMoment({ level }: { level: number | null }) {
   return (
     <div className="levelup" role="dialog" aria-modal="true" aria-labelledby="levelup-title" onClick={() => setShown(null)}>
       <div className="levelup-card" onClick={(event) => event.stopPropagation()}>
-        <p className="eyebrow">level up</p>
+        <p className="levelup-sfx" aria-hidden="true">LEVEL UP!</p>
         <p className="levelup-number" aria-hidden="true">{shown}</p>
         <h1 id="levelup-title">You reached level {shown}</h1>
         <p className="muted">Every point came from work you actually finished.</p>

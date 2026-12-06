@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BannerArt } from "@/components/Section";
 
 /**
  * Small, presentation-only building blocks shared by every module.
@@ -28,14 +29,18 @@ export function PageHeader({
   description?: string;
   actions?: ReactNode;
 }) {
+  // A title card, like the opening of an anime episode: the words on white paper, the
+  // section's emblem beside them, and a striped wipe that crosses it when the page opens.
   return (
-    <header className="editorial row-between">
-      <div className="stack-sm">
+    <header className="banner">
+      <div className="banner-words">
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
         {description ? <p className="muted">{description}</p> : null}
+        {actions ? <div className="row banner-actions">{actions}</div> : null}
       </div>
-      {actions ? <div className="row">{actions}</div> : null}
+      <BannerArt />
+      <span className="banner-wipe" aria-hidden="true" />
     </header>
   );
 }

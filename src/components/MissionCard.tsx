@@ -41,9 +41,11 @@ export function MissionCard({
   const estimate = formatMinutes(mission.estimate_minutes);
   const overdue = mission.mission_date < today && (mission.status === "planned" || mission.status === "active");
   const reorderable = canMoveUp !== undefined || canMoveDown !== undefined;
+  const completable = mission.status !== "completed" && mission.status !== "skipped";
 
   return (
-    <article className="item">
+    // On a touch screen the card can be swiped: right completes it, left asks why it was skipped.
+    <article className="item" data-swipe={completable || undefined}>
       <div className="row-between" style={{ alignItems: "flex-start" }}>
         <div className="stack-sm" style={{ minWidth: 0 }}>
           <div className="row" style={{ gap: 8 }}>
@@ -95,14 +97,17 @@ export function MissionCard({
         {mission.status === "planned" ? (
           <ActionButton action={setMissionStatus} label="Start" fields={{ missionId: mission.id, status: "active" }} />
         ) : null}
-        {mission.status !== "completed" && mission.status !== "skipped" ? (
-          <ActionButton
-            action={setMissionStatus}
-            label="Complete"
-            fields={{ missionId: mission.id, status: "completed", outcome: mission.outcome ?? "" }}
-            effect="impact"
-          />
+        {completable ? (
+          <span data-swipe-done>
+            <ActionButton
+              action={setMissionStatus}
+              label="Complete"
+              fields={{ missionId: mission.id, status: "completed", outcome: mission.outcome ?? "" }}
+              effect="impact"
+            />
+          </span>
         ) : null}
+        {completable ? <span className="swipe-hint faint">Swipe right to complete</span> : null}
         {mission.status === "completed" ? (
           <ActionButton
             action={reopenMission}

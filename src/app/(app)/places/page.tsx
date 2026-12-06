@@ -4,6 +4,7 @@ import { FindPlace, PlaceSpot } from "@/components/PlaceLocation";
 import { Badge, ConfigurationNotice, EmptyState, Field, PageHeader, Panel, ProgressBar, SignedOutState } from "@/components/ui";
 import { addDays, startOfWeek } from "@/lib/dates";
 import { PLACE_KINDS, weekStreak } from "@/lib/growth";
+import { PLACE_COLORS, SectionArt } from "@/components/SectionArt";
 import { getPlaces, getPlaceTotals, getRecentVisits, type Place, type PlaceTotals } from "@/lib/growth-queries";
 import { getSessionContext, isSupabaseConfigured } from "@/lib/queries";
 import { addPlace, checkIn, deletePlace, setPlaceHidden, undoVisit, updatePlace } from "./actions";
@@ -47,54 +48,59 @@ function PlaceCard({ place, totals, today, visitedToday }: { place: Place; total
   const streak = weekStreak(weeks, place.goal_per_week, today);
   const total = totals?.total ?? 0;
   return (
-    <article className="item">
-      <div className="row" style={{ gap: 8 }}>
-        <span className="item-title" style={{ overflowWrap: "anywhere" }}>{place.name}</span>
-        <Badge>{PLACE_KINDS[place.kind]}</Badge>
-        {streak > 0 ? <Badge tone="active">{streak} week{streak === 1 ? "" : "s"} in a row</Badge> : null}
-        {visitedToday ? <Badge tone="completed">been today</Badge> : null}
+    <article className="item place-item">
+      <div className="place-emblem" style={{ background: PLACE_COLORS[place.kind].soft }}>
+        <SectionArt art={`place-${place.kind}`} color={PLACE_COLORS[place.kind].color} />
       </div>
-      <p className="faint">{total === 0 ? "No visits yet." : `${total} visit${total === 1 ? "" : "s"} · last on ${totals?.last_visit}`}</p>
-      {place.goal_per_week ? (
-        <div className="stack-sm" style={{ gap: 4 }}>
-          <span className="faint">
-            {thisWeek} of {place.goal_per_week} this week
-          </span>
-          <ProgressBar value={(thisWeek / place.goal_per_week) * 100} label={`${place.name}: visits this week`} tone={thisWeek >= place.goal_per_week ? "success" : undefined} />
+      <div className="stack-sm place-body">
+        <div className="row" style={{ gap: 8 }}>
+          <span className="item-title" style={{ overflowWrap: "anywhere" }}>{place.name}</span>
+          <Badge>{PLACE_KINDS[place.kind]}</Badge>
+          {streak > 0 ? <Badge tone="active">{streak} week{streak === 1 ? "" : "s"} in a row</Badge> : null}
+          {visitedToday ? <Badge tone="completed">been today</Badge> : null}
         </div>
-      ) : null}
-      {visitedToday ? null : (
-        <div className="item-actions">
-          <ActionButton action={checkIn} label="I'm here" fields={{ placeId: place.id }} pendingLabel="Saving…" effect="impact" />
-        </div>
-      )}
-      <details className="utility">
-        <summary>{visitedToday ? "Add a note, or another day" : "Add a visit with a note or date"}</summary>
-        <ActionForm action={checkIn} submitLabel="Save visit" submitClassName="button secondary tiny" hidden={{ placeId: place.id }}>
-          <div className="field-row">
-            <Field label="Date" htmlFor={`visit-date-${place.id}`}>
-              <input id={`visit-date-${place.id}`} name="visitDate" type="date" required defaultValue={today} min={addDays(today, -30)} max={today} />
-            </Field>
-            <Field label="Note" htmlFor={`visit-note-${place.id}`}>
-              <input id={`visit-note-${place.id}`} name="note" maxLength={1000} placeholder="What stayed with you?" autoComplete="off" />
-            </Field>
+        <p className="faint">{total === 0 ? "No visits yet." : `${total} visit${total === 1 ? "" : "s"} · last on ${totals?.last_visit}`}</p>
+        {place.goal_per_week ? (
+          <div className="stack-sm" style={{ gap: 4 }}>
+            <span className="faint">
+              {thisWeek} of {place.goal_per_week} this week
+            </span>
+            <ProgressBar value={(thisWeek / place.goal_per_week) * 100} label={`${place.name}: visits this week`} tone={thisWeek >= place.goal_per_week ? "success" : undefined} />
           </div>
-        </ActionForm>
-      </details>
-      <details className="utility">
-        <summary>Change, location, hide</summary>
-        <div className="stack">
-          <ActionForm action={updatePlace} submitLabel="Save place" submitClassName="button secondary tiny" hidden={{ placeId: place.id }} resetOnSuccess={false}>
-            <PlaceFields id={`place-${place.id}`} place={place} />
+        ) : null}
+        {visitedToday ? null : (
+          <div className="item-actions">
+            <ActionButton action={checkIn} label="I'm here" fields={{ placeId: place.id }} pendingLabel="Saving…" effect="impact" />
+          </div>
+        )}
+        <details className="utility">
+          <summary>{visitedToday ? "Add a note, or another day" : "Add a visit with a note or date"}</summary>
+          <ActionForm action={checkIn} submitLabel="Save visit" submitClassName="button secondary tiny" hidden={{ placeId: place.id }}>
+            <div className="field-row">
+              <Field label="Date" htmlFor={`visit-date-${place.id}`}>
+                <input id={`visit-date-${place.id}`} name="visitDate" type="date" required defaultValue={today} min={addDays(today, -30)} max={today} />
+              </Field>
+              <Field label="Note" htmlFor={`visit-note-${place.id}`}>
+                <input id={`visit-note-${place.id}`} name="note" maxLength={1000} placeholder="What stayed with you?" autoComplete="off" />
+              </Field>
+            </div>
           </ActionForm>
-          <PlaceSpot placeId={place.id} saved={place.latitude !== null} />
-          {total === 0 ? (
-            <ActionButton action={deletePlace} label="Delete" fields={{ placeId: place.id }} variant="danger" pendingLabel="Deleting…" />
-          ) : (
-            <ActionButton action={setPlaceHidden} label="Hide this place" fields={{ placeId: place.id, hidden: "true" }} variant="danger" />
-          )}
-        </div>
-      </details>
+        </details>
+        <details className="utility">
+          <summary>Change, location, hide</summary>
+          <div className="stack">
+            <ActionForm action={updatePlace} submitLabel="Save place" submitClassName="button secondary tiny" hidden={{ placeId: place.id }} resetOnSuccess={false}>
+              <PlaceFields id={`place-${place.id}`} place={place} />
+            </ActionForm>
+            <PlaceSpot placeId={place.id} saved={place.latitude !== null} />
+            {total === 0 ? (
+              <ActionButton action={deletePlace} label="Delete" fields={{ placeId: place.id }} variant="danger" pendingLabel="Deleting…" />
+            ) : (
+              <ActionButton action={setPlaceHidden} label="Hide this place" fields={{ placeId: place.id, hidden: "true" }} variant="danger" />
+            )}
+          </div>
+        </details>
+      </div>
     </article>
   );
 }

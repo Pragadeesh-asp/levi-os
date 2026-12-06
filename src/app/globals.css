@@ -178,19 +178,56 @@ code {
   overflow-x: clip;
 }
 
+/* The menu: categories that open with a reveal, each page with its own coloured tile. */
 .sidebar {
   display: none;
   flex-direction: column;
-  gap: 22px;
-  width: 232px;
-  flex: 0 0 232px;
-  padding: 22px 16px;
-  border-right: 1px solid var(--edge);
-  background: var(--surface);
+  gap: 16px;
+  width: 264px;
+  flex: 0 0 264px;
+  padding: 20px 14px;
+  border-right: 3px solid var(--ink);
+  background: #f3f1ff;
   position: sticky;
   top: 0;
   height: 100dvh;
   overflow-y: auto;
+  overflow-x: hidden;
+  transition: width 0.3s cubic-bezier(0.2, 0.9, 0.3, 1), flex-basis 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.sidebar[data-rail] { width: 84px; flex-basis: 84px; }
+.sidebar-top { display: flex; align-items: center; gap: 8px; }
+.sidebar .brand { white-space: nowrap; padding-inline: 2px; }
+.rail-toggle { margin-left: auto; flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: var(--line-thin) solid var(--ink); border-radius: 10px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.rail-toggle:hover { background: var(--accent-soft); }
+.sidebar[data-rail] .sidebar-top { flex-direction: column; }
+.sidebar[data-rail] .rail-toggle { margin: 0; }
+.sidebar[data-rail] .nav-label, .sidebar[data-rail] .nav-chevron, .sidebar[data-rail] kbd, .sidebar[data-rail] .brand-name, .sidebar[data-rail] .sidebar-foot form { display: none; }
+.sidebar[data-rail] .nav-group-head, .sidebar[data-rail] .nav-link, .sidebar[data-rail] .brand { justify-content: center; padding-inline: 0; }
+.quick-add-button { width: 100%; white-space: nowrap; }
+.nav-groups { display: flex; flex-direction: column; gap: 10px; }
+.nav-group { border: var(--line-thin) solid transparent; border-radius: 16px; transition: background 0.25s, border-color 0.25s, box-shadow 0.25s; }
+.nav-group[data-open] { background: var(--surface); border-color: var(--ink); box-shadow: 4px 5px 0 #d8d5ff; }
+.nav-group-head { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 7px 10px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: italic 800 1rem var(--font-display); cursor: pointer; text-align: left; }
+.nav-group-head:hover { background: var(--accent-soft); }
+.nav-group-dot { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: var(--line-thin) solid var(--ink); border-radius: 9px; color: var(--ink); }
+.nav-chevron { margin-left: auto; display: grid; transition: transform 0.3s; }
+.nav-group[data-open] .nav-chevron { transform: rotate(90deg); }
+.nav-reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.nav-group[data-open] .nav-reveal { grid-template-rows: 1fr; }
+.nav-reveal-inner { overflow: hidden; display: flex; flex-direction: column; gap: 4px; padding: 0 8px; }
+.nav-group[data-open] .nav-reveal-inner { padding-block: 2px 10px; }
+.nav-reveal .nav-link { opacity: 0; transform: translateX(-12px); transition: opacity 0.3s, transform 0.3s, background 0.2s; }
+.nav-group[data-open] .nav-link { opacity: 1; transform: none; }
+.nav-group[data-open] .nav-link:nth-child(2) { transition-delay: 0.04s; }
+.nav-group[data-open] .nav-link:nth-child(3) { transition-delay: 0.08s; }
+.nav-group[data-open] .nav-link:nth-child(4) { transition-delay: 0.12s; }
+.nav-group[data-open] .nav-link:nth-child(5) { transition-delay: 0.16s; }
+.sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+@media (max-height: 700px) {
+  .sidebar { gap: 10px; padding-block: 12px; }
+  .nav-group-head { min-height: 40px; }
+  .sidebar .nav-link { min-height: 36px; }
 }
 
 .shell {
@@ -234,7 +271,7 @@ code {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.tab[aria-current="page"], .tab[data-current] { color: var(--ink); background: var(--accent-soft); font-weight: 800; }
+.tab[aria-current="page"], .tab[data-current] { color: var(--ink); background: var(--sec-soft, var(--accent-soft)); font-weight: 800; }
 .tab:active { background: var(--accent-soft); }
 
 .sheet {
@@ -252,6 +289,8 @@ code {
 .sheet[open] { animation: sheet-up 220ms cubic-bezier(0.2, 0.9, 0.3, 1); }
 .sheet::backdrop { background: #1d1a4a80; }
 .sheet-body { display: grid; gap: 14px; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); }
+.sheet-group { display: grid; gap: 8px; }
+.sheet-group-head { display: flex; align-items: center; gap: 10px; font: italic 800 1rem var(--font-display); }
 .sheet-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sheet-links .nav-link { min-height: 48px; border-color: var(--edge-strong); }
 .sheet-links .nav-link[aria-current="page"] { border-color: var(--ink); }
@@ -347,69 +386,60 @@ code {
   height: 30px;
   border: var(--line-thin) solid var(--ink);
   border-radius: 9px;
-  background: var(--accent);
+  background: var(--sec, var(--accent));
   color: var(--ink);
   font-size: 1.2rem;
+  transition: background 0.3s;
   line-height: 1;
   font-weight: 900;
   box-shadow: var(--hard-sm);
-}
-
-.nav {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 
 .nav-link {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
+  min-height: 42px;
+  padding: 5px 10px;
+  border-radius: 12px;
   color: var(--ink-muted);
   text-decoration: none;
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   white-space: nowrap;
   border: var(--line-thin) solid transparent;
-  transition: transform 120ms ease, box-shadow 120ms ease;
 }
 .nav-link:hover { color: var(--ink); background: var(--accent-soft); }
-/* The current page is a raised paper tab, like sakuga-tabs. */
+/* The current page is a raised tile in its section's colour. */
 .nav-link[aria-current="page"] {
   color: var(--ink);
-  background: var(--surface);
+  background: var(--sec-soft, var(--surface));
   border-color: var(--ink);
-  box-shadow: var(--hard-sm);
+  box-shadow: 3px 4px 0 var(--sec, var(--edge-strong));
   font-style: italic;
   font-weight: 800;
 }
-.sidebar .nav { gap: 1px; }
-.sidebar .nav-link { padding-block: 6px; }
-/* Laptops show about 600px of page: the whole menu still fits without scrolling. */
-@media (max-height: 860px) {
-  .sidebar { gap: 10px; padding-block: 14px; }
-  .sidebar .button:not(.tiny) { padding-block: 5px; }
-  .sidebar .nav-link { padding-block: 2px; }
-  .sidebar p { display: none; }
-}
-@media (max-height: 660px) {
-  .sidebar { gap: 8px; padding-block: 10px; }
-  .sidebar .nav-link { padding-block: 0; font-size: 0.88rem; }
-}
-.nav-link .nav-icon { flex: 0 0 auto; opacity: 0.85; }
+.nav-tile { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: var(--line-thin) solid var(--ink); border-radius: 8px; color: var(--ink); }
 
 /* ==========================================================================
    Surfaces
    ========================================================================== */
+/* Cards are drawn objects: an ink outline, a strip of the section's colour along the top,
+   and a hard comic shadow. */
 .panel {
-  border: 1px solid var(--edge);
+  position: relative;
+  border: 2.5px solid var(--ink);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  padding: 18px 20px;
-  box-shadow: var(--shadow);
+  padding: 24px 20px 18px;
+  box-shadow: inset 0 7px 0 var(--sec, var(--accent)), inset 0 9px 0 var(--ink), 6px 7px 0 var(--edge-strong);
+  transition: transform 0.15s ease-out;
 }
+.panel .panel { box-shadow: inset 0 7px 0 var(--sec, var(--accent)), inset 0 9px 0 var(--ink), 3px 4px 0 var(--edge-strong); }
+/* A card that only shows things catches the light where the pointer is. */
+.panel.is-alive { cursor: pointer; }
+.panel.is-alive::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #ffffffb3, transparent 45%); opacity: 0; transition: opacity 0.2s; }
+.panel.is-alive:hover::after { opacity: 1; }
 
 .stack { display: flex; flex-direction: column; gap: 14px; }
 .stack-sm { display: flex; flex-direction: column; gap: 8px; }
@@ -759,4 +789,89 @@ details.utility > summary:hover { color: var(--ink); }
   .button.tiny { min-height: 40px; padding-inline: 14px; }
   .check-chip span { padding: 9px 15px; }
   details.utility > summary { padding: 11px 0; }
+}
+
+/* ==========================================================================
+   Anime layer: page banners, emblems, effects and gestures
+   ========================================================================== */
+/* Every page opens on a title card: words on paper, the section's emblem in a burst of
+   speed lines, and a striped wipe that crosses it as the page arrives. */
+.banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  margin-bottom: 24px;
+  min-height: 210px;
+  border: var(--line) solid var(--ink);
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 7px 8px 0 var(--sec, var(--accent));
+}
+.banner-words { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; padding: 24px 26px; background: var(--surface); border-right: var(--line) solid var(--ink); }
+.banner-actions { margin-top: 8px; padding: 0 8px 8px 0; }
+.banner-art { position: relative; min-height: 180px; }
+.banner-art svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: art-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) 0.22s both; }
+.banner-wipe { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: repeating-linear-gradient(115deg, var(--ink) 0 10px, var(--sec, var(--accent)) 10px 26px); transform: translateX(110%); animation: banner-wipe 0.6s cubic-bezier(0.7, 0, 0.3, 1); }
+@keyframes banner-wipe { 0% { transform: translateX(-110%); } 45%, 55% { transform: translateX(0); } 100% { transform: translateX(110%); } }
+@keyframes art-pop { from { transform: scale(0.6) rotate(-6deg); opacity: 0; } }
+@media (max-width: 699px) {
+  .banner { grid-template-columns: 1fr; min-height: 0; }
+  .banner-words { padding: 20px; border-right: 0; border-bottom: var(--line) solid var(--ink); }
+  .banner-art { min-height: 0; height: 120px; }
+}
+
+/* The emblems' quiet life: rays turn, subjects float, stars twinkle. */
+.art-rays, .art-float, .art-twinkle, .art-spin-slow { transform-box: fill-box; transform-origin: center; }
+.art-rays { animation: art-spin 40s linear infinite; }
+.art-spin-slow { animation: art-spin 24s linear infinite; }
+.art-float { animation: art-float 3.6s ease-in-out infinite; }
+.art-twinkle { animation: art-twinkle 1.8s ease-in-out infinite; }
+.art-twinkle:nth-of-type(2n) { animation-delay: 0.6s; }
+.art-sfx { font-family: var(--font-sfx), Impact, sans-serif; letter-spacing: 0.04em; }
+@keyframes art-spin { to { transform: rotate(360deg); } }
+@keyframes art-float { 50% { transform: translateY(-6px); } }
+@keyframes art-twinkle { 50% { transform: scale(0.5) rotate(25deg); opacity: 0.5; } }
+
+/* Each place shows the emblem of its kind: a cross for faith, a bookshelf for learning… */
+.place-item { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: start; }
+.place-emblem { position: relative; height: 80px; border: var(--line-thin) solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 3px 4px 0 var(--edge-strong); }
+.place-emblem svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (max-width: 479px) { .place-item { grid-template-columns: 72px minmax(0, 1fr); } .place-emblem { height: 64px; } }
+
+/* A comic sound effect and a ring that burst from where you clicked. */
+.fx-ring, .fx-word { position: fixed; z-index: 95; pointer-events: none; }
+.fx-ring { width: 16px; height: 16px; border: 4px solid var(--sec, var(--accent)); border-radius: 50%; transform: translate(-50%, -50%); animation: fx-ring 0.6s ease-out forwards; }
+.fx-word { font: 400 2.2rem/1 var(--font-sfx), Impact, sans-serif; letter-spacing: 0.04em; color: var(--ink); -webkit-text-stroke: 5px #fff; paint-order: stroke; animation: fx-word 0.75s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; }
+@keyframes fx-ring { to { width: 150px; height: 150px; opacity: 0; border-width: 1px; } }
+@keyframes fx-word { 0% { transform: translate(-50%, -50%) scale(0.2) rotate(-12deg); opacity: 0; } 30% { transform: translate(-50%, -50%) scale(1.25) rotate(-6deg); opacity: 1; } 100% { transform: translate(-50%, -95%) scale(1) rotate(-4deg); opacity: 0; } }
+
+/* Swipe a mission: right to complete, left to say why it was skipped. */
+.swipe-hint { display: none; }
+@media (pointer: coarse) { .swipe-hint { display: inline; } }
+.item[data-swipe] { position: relative; touch-action: pan-y; transition: transform 0.25s cubic-bezier(0.2, 1, 0.3, 1); }
+.item[data-swiping] { transform: translateX(var(--dx, 0)); transition: none; }
+.item[data-swiping]::before { position: absolute; top: 50%; transform: translateY(-50%); font: 400 1.6rem/1 var(--font-sfx), Impact, sans-serif; letter-spacing: 0.04em; color: var(--ink); opacity: 0.45; }
+.item[data-swipe-dir="done"]::before { content: "CLEAR!"; right: calc(100% + 14px); }
+.item[data-swipe-dir="skip"]::before { content: "SKIP?"; left: calc(100% + 14px); color: var(--warning); }
+.item[data-swipe-ready]::before { opacity: 1; }
+.item[data-slash] { animation: slash-flash 0.45s ease-out; }
+@keyframes slash-flash { 30% { background: var(--sec-soft, var(--accent-soft)); } }
+
+/* Pull down at the top of a page to refresh it. */
+.pull-refresh { position: fixed; top: 0; left: 50%; z-index: 45; display: grid; place-items: center; width: 120px; height: 54px; border: var(--line-thin) solid var(--ink); border-top: 0; border-radius: 0 0 18px 18px; background: repeating-conic-gradient(from 0deg at 50% 0%, var(--sec-soft, #e8e6ff) 0 6deg, #fff 6deg 12deg); color: var(--ink); font: 400 1.2rem var(--font-sfx), Impact, sans-serif; letter-spacing: 0.05em; pointer-events: none; transform: translate(-50%, calc(-100% + var(--pull, 0) * 70px)); }
+.pull-refresh[data-ready] span::after { content: "!"; }
+.pull-refresh[data-busy] { animation: pull-busy 0.5s ease-in-out infinite alternate; }
+@keyframes pull-busy { to { transform: translate(-50%, 0) scale(1.06); } }
+@media (min-width: 900px) { .pull-refresh { display: none; } }
+
+/* Level up: the room fills with turning rays and a comic "LEVEL UP!". */
+.levelup { overflow: hidden; }
+.levelup::before { content: ""; position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, #ffd84a40 0 5deg, transparent 5deg 12deg); animation: art-spin 30s linear infinite; }
+.levelup-sfx { margin: -6px 0 4px; padding: 6px 20px 2px; border: var(--line) solid var(--ink); border-radius: 10px; background: #ffd84a; color: var(--ink); font: 400 2.4rem/1 var(--font-sfx), Impact, sans-serif; letter-spacing: 0.05em; box-shadow: 5px 6px 0 var(--pink); transform: rotate(-4deg); animation: levelup-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .art-rays, .art-float, .art-twinkle, .art-spin-slow, .levelup::before, .pull-refresh[data-busy] { animation: none !important; }
+  .banner-wipe { display: none; }
+  .panel { transform: none !important; }
 }
