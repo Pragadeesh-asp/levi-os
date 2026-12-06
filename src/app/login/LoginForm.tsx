@@ -6,7 +6,7 @@ import type { Mood } from "@/lib/chat/cards";
 import { explainSignInError } from "@/lib/sign-in";
 import { createClient } from "@/lib/supabase/client";
 import { MIN_PASSWORD_LENGTH } from "@/lib/sign-in";
-import { createAccount, signInWithEmailSecret, signInWithPassword } from "./actions";
+import { confirmSignUp, createAccount, signInWithEmailSecret, signInWithPassword } from "./actions";
 
 /**
  * Email and password on every device. "Forgot your password?" is the only thing that sends
@@ -21,6 +21,7 @@ export function LoginForm({ notice }: { notice: string | null }) {
   const [passwordState, passwordAction, signingIn] = useActionState(signInWithPassword, null);
   const [secretState, secretAction, checking] = useActionState(signInWithEmailSecret, null);
   const [signUpState, signUpAction, creating] = useActionState(createAccount, null);
+  const [confirmState, confirmAction, confirming] = useActionState(confirmSignUp, null);
   const [mode, setMode] = useState<"in" | "up">("in");
 
   async function sendResetEmail() {
@@ -173,7 +174,21 @@ export function LoginForm({ notice }: { notice: string | null }) {
             {signUpState?.sent ? <p className="notice success" role="status">{signUpState.sent}</p> : null}
             <p className="faint">Your records are yours alone: nobody else who signs up can see them.</p>
           </form>
-        ) : (
+        ) : null}
+        {mode === "up" && signUpState?.sent ? (
+          <form action={confirmAction} className="stack-sm">
+            <input type="hidden" name="email" value={email} />
+            <div className="login-field">
+              <label htmlFor="signup-code">Code from the email</label>
+              <div className="login-box">
+                <input id="signup-code" name="code" required inputMode="numeric" autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} placeholder="123456" />
+              </div>
+            </div>
+            <button className="button" type="submit" disabled={confirming}>{confirming ? "Checking…" : "Confirm and start"}</button>
+            {confirmState ? <p className="notice error" role="alert">{confirmState.error}</p> : null}
+          </form>
+        ) : null}
+        {mode === "in" ? (
           <>
         <form action={passwordAction} onSubmit={onSubmit} className="stack-sm">
           <div className="login-field">
@@ -215,7 +230,7 @@ export function LoginForm({ notice }: { notice: string | null }) {
           </div>
         </details>
           </>
-        )}
+        ) : null}
       </section>
 
       {entrance ? (

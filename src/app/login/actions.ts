@@ -72,8 +72,27 @@ export async function createAccount(_state: SignUpResult | null, formData: FormD
     redirect("/home");
   }
   return {
-    sent: `Almost there! Open the link we emailed to ${email}, in this browser, to finish. Nothing there? Check spam. Already have an account? Sign in instead.`,
+    sent: `Almost there! We emailed ${email}. Type the code from it below (or open its link in this browser). Nothing there? Check spam. Already have an account? Sign in instead.`,
   };
+}
+
+/** The code from a new account's confirmation email, typed into the app on any device. */
+export async function confirmSignUp(_state: SignInResult | null, formData: FormData): Promise<SignInResult> {
+  const secret = parseEmailSecret(formData.get("code"));
+  const email = readEmail(formData);
+  if (!secret) return { error: "Type the code from the email, or paste its link." };
+  if (secret.kind === "code" && !email) return { error: "Enter your email at the top as well." };
+  const supabase = await createClient();
+  const attempt = (type: "email" | "signup") =>
+    secret.kind === "code" ? supabase.auth.verifyOtp({ email, token: secret.token, type }) : supabase.auth.verifyOtp({ token_hash: secret.tokenHash, type });
+  let { data, error } = await attempt("signup");
+  if (error) ({ data, error } = await attempt("email"));
+  if (error) return { error: explainSignInError(error.code, error.message) };
+  if (!isAllowedUser(data.user)) {
+    await supabase.auth.signOut({ scope: "local" });
+    return notAllowed();
+  }
+  redirect("/home");
 }
 
 export async function signInWithPassword(_state: SignInResult | null, formData: FormData): Promise<SignInResult> {

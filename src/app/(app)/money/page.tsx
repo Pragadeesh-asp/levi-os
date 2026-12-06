@@ -19,7 +19,7 @@ import {
   type GoalPlan,
   type SavingsGoal,
 } from "@/lib/money";
-import { getMoneyBudgets, getMoneyEntries, getMoneyTotals, getSavingsGoals, type MoneyEntry } from "@/lib/money-queries";
+import { getMoneyBudgets, getMoneyEntries, getMoneyTotals, getSavingsGoals, getSpendButtons, getSpendCategories, type MoneyEntry } from "@/lib/money-queries";
 import { getSessionContext, isSupabaseConfigured } from "@/lib/queries";
 import { addEntry, addGoal, deleteEntry, deleteGoal, moveSaving, saveBudget, updateEntry, updateGoal } from "./actions";
 
@@ -170,11 +170,13 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   const thisMonth = today.slice(0, 7);
   const month = cleanMonth((await searchParams).month, today);
 
-  const [totals, entries, budgets, goals] = await Promise.all([
+  const [totals, entries, budgets, goals, buttons, mine] = await Promise.all([
     getMoneyTotals(supabase, month, TREND_MONTHS),
     getMoneyEntries(supabase, month, ENTRIES_SHOWN),
     getMoneyBudgets(supabase),
     getSavingsGoals(supabase),
+    getSpendButtons(supabase, thisMonth).catch(() => []),
+    getSpendCategories(supabase).catch(() => []),
   ]);
   const summary = summarizeMonth(totals, budgets, month);
   const limitTotal = budgets.reduce((sum, budget) => sum + budget.limit_minor, 0);
@@ -185,7 +187,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
     return { key, spent: summarizeMonth(totals, [], key).spent };
   });
   const highest = Math.max(...trend.map((entry) => entry.spent));
-  const categories = [...new Set([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES, ...budgets.map((b) => b.category), ...entries.map((e) => e.category)])].sort();
+  const categories = [...new Set([...mine.map((c) => c.name), ...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES, ...budgets.map((b) => b.category), ...entries.map((e) => e.category)])].sort();
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -198,7 +200,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
 
       {month === thisMonth ? (
         <Panel>
-          <QuickSpend action={addEntry} today={today} totals={spentBy(totals, thisMonth)} />
+          <QuickSpend action={addEntry} today={today} buttons={buttons} totals={spentBy(totals, thisMonth)} />
         </Panel>
       ) : null}
 

@@ -125,12 +125,21 @@ describe("cleanIntent", () => {
     expect(cleanIntent("expense", today)).toBeNull();
   });
   it("knows the player's own spending categories", () => {
-    expect(one("spent 300 on hot wheels").intents).toEqual([{ type: "expense", amountMinor: 30000, category: "hot wheels", note: "hot wheels", date: today }]);
-    expect(one("spent 600 on games").intents[0]).toMatchObject({ category: "games" });
-    expect(cleanIntent({ type: "expense", amount: 300, category: "Gaming" }, today)).toMatchObject({ category: "games" });
-    expect(one("spent 500 on petrol").intents[0]).toMatchObject({ category: "petrol" });
-    expect(one("spent 40 on snacks").intents[0]).toMatchObject({ category: "snacks" });
-    expect(cleanIntent({ type: "expense", amount: 300, category: "Hotwheels", what: "new car" }, today)).toMatchObject({ category: "hot wheels" });
-    expect(cleanIntent({ type: "expense", amount: 300, category: "Majorette cars" }, today)).toMatchObject({ category: "majorette" });
+    const categories = [
+      { name: "hot wheels", words: ["hotwheels"] },
+      { name: "majorette", words: ["majorrate"] },
+      { name: "games", words: ["gaming", "ps5"] },
+      { name: "petrol", words: ["fuel"] },
+    ];
+    const mine = (line: string) => understand(line, today, { ...known, categories });
+    expect(mine("spent 300 on hot wheels").intents).toEqual([{ type: "expense", amountMinor: 30000, category: "hot wheels", note: "hot wheels", date: today }]);
+    expect(mine("spent 600 on games").intents[0]).toMatchObject({ category: "games" });
+    expect(mine("spent 500 on fuel").intents[0]).toMatchObject({ category: "petrol" });
+    expect(mine("spent 900 on dinner split with Sam").intents[0]).toMatchObject({ type: "split", category: "food" });
+    expect(cleanIntent({ type: "expense", amount: 300, category: "Gaming" }, today, categories)).toMatchObject({ category: "games" });
+    expect(cleanIntent({ type: "expense", amount: 300, category: "Hotwheels", what: "new car" }, today, categories)).toMatchObject({ category: "hot wheels" });
+    expect(cleanIntent({ type: "expense", amount: 300, category: "majorrate cars" }, today, categories)).toMatchObject({ category: "majorette" });
+    // Someone else's categories are not built in.
+    expect(one("spent 300 on hot wheels").intents[0]).toMatchObject({ category: "other" });
   });
 });

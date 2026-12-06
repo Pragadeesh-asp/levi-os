@@ -5,6 +5,7 @@ import { chatMessages, parseChatReply, parseReceipt, receiptMessages, type Turn 
 import { cleanUndo, type ChatReply, type Mood, type ReceiptReply } from "@/lib/chat/cards";
 import { loadChatState, runIntent, undo, type Done } from "@/lib/chat/levi";
 import { cleanIntent, understand, type ChatIntent } from "@/lib/chat/understand";
+import { getSpendCategories } from "@/lib/money-queries";
 import { getSessionContext } from "@/lib/queries";
 
 const SMALL_TALK = [
@@ -37,7 +38,7 @@ export async function chatTurn(message: string, history: unknown): Promise<ChatR
   if (!line) return { text: "Type something and I'll take care of it.", mood: "think", cards: [] };
 
   const state = await loadChatState(session);
-  const known = { habits: state.habits.map((h) => h.name), missions: state.context.missionsOpen };
+  const known = { habits: state.habits.map((h) => h.name), missions: state.context.missionsOpen, categories: state.categories };
   const local = understand(line, session.today, known);
 
   let intents: ChatIntent[] = local.intents;
@@ -45,7 +46,7 @@ export async function chatTurn(message: string, history: unknown): Promise<ChatR
   // The built-in reader is sure about splits and money lines; the AI handles everything else.
   if (getAiConfig() && !(local.intents[0]?.type === "split")) {
     try {
-      const { value } = await ask(chatMessages(state.context, cleanHistory(history), line), (text) => parseChatReply(text, session.today), { temperature: 0.4, timeoutMs: 20_000 });
+      const { value } = await ask(chatMessages(state.context, cleanHistory(history), line), (text) => parseChatReply(text, session.today, state.categories), { temperature: 0.4, timeoutMs: 20_000 });
       aiReply = value.reply;
       intents = value.intents.length || !local.intents.length ? value.intents : local.intents;
     } catch {
@@ -69,9 +70,9 @@ export async function chatTurn(message: string, history: unknown): Promise<ChatR
 export async function saveIntent(raw: unknown): Promise<ChatReply> {
   const session = await getSessionContext();
   if (!session) return { text: "Sign in first.", mood: "shy", cards: [] };
-  const intent = cleanIntent(raw, session.today);
-  if (!intent || intent.type === "question") return { text: "That couldn't be saved.", mood: "think", cards: [] };
   const state = await loadChatState(session);
+  const intent = cleanIntent(raw, session.today, state.categories);
+  if (!intent || intent.type === "question") return { text: "That couldn't be saved.", mood: "think", cards: [] };
   const done = await runIntent(session, state, intent);
   return combine([done], done.say, done.mood);
 }
@@ -98,7 +99,8 @@ export async function readReceipt(imageDataUrl: string): Promise<ReceiptReply> {
     if (!model) throw new Error("Reading receipts needs the online AI key. Until then, type it: “spent 250 on lunch”.");
     if (typeof imageDataUrl !== "string" || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(imageDataUrl)) throw new Error("That file isn't a photo.");
     if (imageDataUrl.length > 3_000_000) throw new Error("That photo is too big. Try a smaller one.");
-    const { value } = await ask(receiptMessages(imageDataUrl, session.today), (text) => parseReceipt(text, session.today), { temperature: 0.1, timeoutMs: 45_000, model, maxTokens: 1500 });
+    const categories = (await getSpendCategories(session.supabase).catch(() => [])).map((c) => c.name);
+    const { value } = await ask(receiptMessages(imageDataUrl, session.today, categories), (text) => parseReceipt(text, session.today), { temperature: 0.1, timeoutMs: 45_000, model, maxTokens: 1500 });
     return { ok: true, ...value };
   } catch (error) {
     const message = error instanceof Error ? error.message : "";

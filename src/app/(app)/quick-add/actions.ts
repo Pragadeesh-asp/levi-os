@@ -7,7 +7,7 @@ import { formatMinutes, matchByName } from "@/lib/growth";
 import { getPlaces, getSubjects } from "@/lib/growth-queries";
 import { LIST_KINDS } from "@/lib/lists";
 import { rupees } from "@/lib/money";
-import { getSavingsGoals } from "@/lib/money-queries";
+import { getSavingsGoals, getSpendCategories } from "@/lib/money-queries";
 import { getSessionContext } from "@/lib/queries";
 import { parseQuickAdd, QUICK_KINDS, type QuickKind } from "@/lib/quick-add";
 
@@ -18,7 +18,7 @@ export async function quickAdd(_state: ActionResult | null, formData: FormData):
     if (!session) throw new Error("Sign in first.");
     const { supabase, today } = session;
     const chosen = QUICK_KINDS.find((kind) => kind === formData.get("kind")) as QuickKind | undefined;
-    const item = parseQuickAdd(String(formData.get("line") ?? ""), today, chosen);
+    const item = parseQuickAdd(String(formData.get("line") ?? ""), today, chosen, (await getSpendCategories(supabase).catch(() => [])).map((c) => ({ name: c.name, words: c.words })));
     if (!item) throw new Error("Type something to add.");
 
     if (item.kind === "expense" || item.kind === "income") {
