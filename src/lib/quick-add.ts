@@ -55,9 +55,10 @@ const NOT_MONEY_BEFORE = /\b(?:at|by|till|until|before|after|chapter|page|pages|
 const DOING = /^(?:call|email|mail|message|text|meet|finish|write|go|run|walk|study|review|send|fix|clean|visit|practi[cs]e|do|make|plan|submit|learn|workout|exercise|complete|prepare|ask|book|check|start|build|test|apply|register|revise|solve|draw|cook|wash|water|update|create|organi[sz]e|schedule)\b/i;
 
 const CATEGORY_WORDS: [string, RegExp][] = [
-  // The player's own categories come first, so "majorette car games" is not "fun" and "petrol" is not "transport".
+  // The player's own categories come first, so "majorette car games" is not "games" and "petrol" is not "transport".
   ["hot wheels", /\b(?:hot ?wheels?)\b/i],
   ["majorette", /\b(?:majorr?ett?e?s?|majorr?ate)\b/i],
+  ["games", /\b(?:games?|gaming|steam|playstation|ps[345]|xbox|nintendo|v-?bucks)\b/i],
   ["petrol", /\b(?:petrol|diesel|fuel)\b/i],
   ["snacks", /\b(?:snacks?|chips|biscuits?|chocolates?|candy|sweets|kurkure|samosas?|puffs?|cookies?)\b/i],
   ["groceries", /\b(?:grocer\w*|vegetables?|veggies|fruits?|milk|eggs?|rice|supermarket|bigbasket|blinkit|zepto|dmart)\b/i],
@@ -68,7 +69,7 @@ const CATEGORY_WORDS: [string, RegExp][] = [
   ["bills", /\b(?:recharge|electricity|eb|water bill|gas|wifi|internet|broadband|phone bill|bill|bills|subscription|netflix|spotify|prime|insurance|emi)\b/i],
   ["health", /\b(?:medicines?|doctor|hospital|pharmacy|tablets?|dentist|gym|protein|clinic)\b/i],
   ["learning", /\b(?:books?|course|fees?|tuition|exam|stationery|pens?|notebooks?|udemy|xerox|print(?:out)?s?)\b/i],
-  ["fun", /\b(?:movies?|cinema|games?|concert|party|bowling|steam)\b/i],
+  ["fun", /\b(?:movies?|cinema|concert|party|bowling|steam)\b/i],
   ["gifts", /\b(?:gifts?|present|donation|temple)\b/i],
   ["shopping", /\b(?:clothes|shirts?|t-?shirts?|shoes|jeans|dress|amazon|flipkart|myntra|bag|charger|headphones|earphones)\b/i],
 ];
@@ -125,7 +126,7 @@ const categoryOf = (text: string, words: [string, RegExp][]) => words.find(([, p
 
 /** The player's own categories have one spelling each, so "Hotwheels" and "majorrate" add up with the rest. */
 export function ownCategory(text: string): string | null {
-  const found = CATEGORY_WORDS.slice(0, 4).find(([, pattern]) => pattern.test(text));
+  const found = CATEGORY_WORDS.slice(0, 5).find(([, pattern]) => pattern.test(text));
   return found ? found[0] : null;
 }
 
