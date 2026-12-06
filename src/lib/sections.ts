@@ -5,15 +5,16 @@
  */
 
 export type SectionKey =
+  | "home"
   | "today" | "missions" | "habits" | "focus"
   | "quests" | "side" | "learning" | "journal" | "places"
-  | "money" | "lists"
+  | "money" | "owed" | "lists"
   | "review" | "week"
   | "settings";
 
 export type Section = {
   key: SectionKey;
-  href: "/dashboard" | "/missions" | "/habits" | "/focus" | "/quests" | "/side-quests" | "/learning" | "/journal" | "/places" | "/money" | "/lists" | "/review" | "/week" | "/settings";
+  href: "/home" | "/money/owed" | "/dashboard" | "/missions" | "/habits" | "/focus" | "/quests" | "/side-quests" | "/learning" | "/journal" | "/places" | "/money" | "/lists" | "/review" | "/week" | "/settings";
   label: string;
   /** Shapes only (strips, fills, shadows). Never used for words. */
   color: string;
@@ -41,10 +42,15 @@ const ICONS = {
   sprout: "M12 21v-9M12 12c0-4 3-6.5 7.5-6.5 0 4-3 6.5-7.5 6.5zM12 15.5c0-3-2.2-5.5-6.5-5.5 0 3.2 2.2 5.5 6.5 5.5",
   wallet: "M4 7.5a2.5 2.5 0 0 1 2.5-2.5H18v3.5M4 7.5V18a2 2 0 0 0 2 2h14V8.5H6.5A2.5 2.5 0 0 1 4 7.5zM16 14.5h1.5",
   history: "M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v4h4M12 8v4.5l3 2",
+  chat: "M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.2A2.5 2.5 0 0 1 4 13.5zM8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01",
+  hand: "M3 14h3l3.5-2.5c1-.7 2.3-.6 3 .3L15 14H9.5M6 19h8.5l6-4.5c.8-.6.7-1.9-.2-2.3-.6-.3-1.3-.2-1.8.2L15 15M14 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
 } as const;
 
+export { ICONS };
+
 export const SECTIONS: Record<SectionKey, Section> = {
-  today: { key: "today", href: "/dashboard", label: "Today", color: "#ffd84a", soft: "#fff6cf", icon: ICONS.sun },
+  home: { key: "home", href: "/home", label: "Home", color: "#ffd84a", soft: "#fff6cf", icon: ICONS.chat },
+  today: { key: "today", href: "/dashboard", label: "Overview", color: "#ffd84a", soft: "#fff6cf", icon: ICONS.sun },
   missions: { key: "missions", href: "/missions", label: "Missions", color: "#ff6b6b", soft: "#ffe1e1", icon: ICONS.target },
   habits: { key: "habits", href: "/habits", label: "Habits", color: "#ff8c4a", soft: "#ffe9da", icon: ICONS.flame },
   focus: { key: "focus", href: "/focus", label: "Focus", color: "#7cc7ff", soft: "#e2f3ff", icon: ICONS.hourglass },
@@ -53,27 +59,44 @@ export const SECTIONS: Record<SectionKey, Section> = {
   learning: { key: "learning", href: "/learning", label: "Learning", color: "#ffd84a", soft: "#fff8d6", icon: ICONS.bulb },
   journal: { key: "journal", href: "/journal", label: "Journal", color: "#ff8cc0", soft: "#ffe6f1", icon: ICONS.notebook },
   places: { key: "places", href: "/places", label: "Places", color: "#5dd6a0", soft: "#dff5ea", icon: ICONS.pin },
-  money: { key: "money", href: "/money", label: "Money", color: "#ffc93c", soft: "#fff3cf", icon: ICONS.coin },
+  money: { key: "money", href: "/money", label: "Spending", color: "#ffc93c", soft: "#fff3cf", icon: ICONS.coin },
+  owed: { key: "owed", href: "/money/owed", label: "Who owes you", color: "#ffc93c", soft: "#fff3cf", icon: ICONS.hand },
   lists: { key: "lists", href: "/lists", label: "Lists", color: "#8f8df7", soft: "#e8e6ff", icon: ICONS.checklist },
   review: { key: "review", href: "/review", label: "Day review", color: "#8f8df7", soft: "#e6e4ff", icon: ICONS.moon },
   week: { key: "week", href: "/week", label: "Week", color: "#ff8cc0", soft: "#ffe6f1", icon: ICONS.calendar },
   settings: { key: "settings", href: "/settings", label: "Settings", color: "#8f8df7", soft: "#e8e6ff", icon: ICONS.gear },
 };
 
-export type SectionGroup = { name: string; icon: string; soft: string; keys: SectionKey[] };
+export type HubKey = "today" | "grow" | "money" | "back";
 
-/** The menu's categories, in order. Settings sits apart, at the foot of the menu. */
+/**
+ * The four big buttons beside Home. Each hub is a page of large tiles, one per page in it;
+ * every page belongs to exactly one hub (Home and Settings stand alone).
+ */
+export type SectionGroup = { key: HubKey; name: string; href: `/hub/${HubKey}`; icon: string; color: string; soft: string; blurb: string; keys: SectionKey[] };
+
 export const GROUPS: SectionGroup[] = [
-  { name: "Every day", icon: ICONS.sun, soft: "#fff6cf", keys: ["today", "missions", "habits", "focus"] },
-  { name: "Grow", icon: ICONS.sprout, soft: "#dff5ea", keys: ["quests", "side", "learning", "journal", "places"] },
-  { name: "Life", icon: ICONS.wallet, soft: "#fff3cf", keys: ["money", "lists"] },
-  { name: "Look back", icon: ICONS.history, soft: "#e6e4ff", keys: ["review", "week"] },
+  { key: "today", name: "Today", href: "/hub/today", icon: ICONS.sun, color: "#ff6b6b", soft: "#ffe1e1", blurb: "What's on for today", keys: ["today", "missions", "habits", "focus"] },
+  { key: "grow", name: "Grow", href: "/hub/grow", icon: ICONS.sprout, color: "#5dd6a0", soft: "#dff5ea", blurb: "Get better at things", keys: ["quests", "side", "learning", "journal", "places"] },
+  { key: "money", name: "Money", href: "/hub/money", icon: ICONS.wallet, color: "#ffc93c", soft: "#fff3cf", blurb: "Where it goes, and who owes you", keys: ["money", "owed", "lists"] },
+  { key: "back", name: "Look back", href: "/hub/back", icon: ICONS.history, color: "#8f8df7", soft: "#e6e4ff", blurb: "How it went", keys: ["review", "week"] },
 ];
+
+export function hubFor(key: string): SectionGroup | undefined {
+  return GROUPS.find((group) => group.key === key);
+}
 
 /** The section a path belongs to; Today for anything unknown. */
 export function sectionFor(pathname: string): Section {
-  const match = Object.values(SECTIONS).find((s) => pathname === s.href || pathname.startsWith(`${s.href}/`));
-  return match ?? SECTIONS.today;
+  // The longest match wins, so /money/owed is "Who owes you", not Money.
+  const matches = Object.values(SECTIONS).filter((s) => pathname === s.href || pathname.startsWith(`${s.href}/`));
+  return matches.sort((a, b) => b.href.length - a.href.length)[0] ?? SECTIONS.home;
+}
+
+/** The hub a path belongs to: a hub page itself, or the hub of the page's section. */
+export function hubOfPath(pathname: string): SectionGroup | undefined {
+  const hub = GROUPS.find((group) => pathname === group.href);
+  return hub ?? groupOf(sectionFor(pathname).key);
 }
 
 export function groupOf(key: SectionKey): SectionGroup | undefined {

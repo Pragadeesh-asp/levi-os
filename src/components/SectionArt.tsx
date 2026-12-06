@@ -33,6 +33,18 @@ function burst(color: string): string {
 const deg = (d: number) => (d * Math.PI) / 180;
 
 const DRAW: Record<ArtKey, (c: string) => string> = {
+  home: () => {
+    const pts = Array.from({ length: 10 }, (_, i) => {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 26 : 52;
+      return `${(100 + Math.cos(a) * r).toFixed(1)},${(76 + Math.sin(a) * r).toFixed(1)}`;
+    }).join(" ");
+    return `<g class="art-float"><polygon points="${pts}" fill="#ffd84a" ${S(4)}/><ellipse cx="91" cy="74" rx="5" ry="7" fill="${INK}"/><ellipse cx="109" cy="74" rx="5" ry="7" fill="${INK}"/>` +
+      `<circle cx="89.5" cy="71" r="2" fill="#fff"/><circle cx="107.5" cy="71" r="2" fill="#fff"/><ellipse cx="83" cy="84" rx="6" ry="3.4" fill="#ff8cc0"/><ellipse cx="117" cy="84" rx="6" ry="3.4" fill="#ff8cc0"/>` +
+      `<path d="M94 85 q6 7 12 0" fill="none" ${S(3)}/></g>${star(158, 30, 9, "#fff")}${star(44, 108, 7, "#ff8cc0")}`;
+  },
+  owed: (c) =>
+    `<g class="art-float"><circle cx="72" cy="78" r="30" fill="${c}" ${S()}/><circle cx="72" cy="78" r="20" fill="none" ${S(2.5)}/><text x="72" y="88" text-anchor="middle" class="art-sfx" font-size="28" fill="${INK}">₹</text>` +
+    `<path d="M112 60 h44 m-12 -12 l12 12 l-12 12 M156 98 h-44 m12 -12 l-12 12 l12 12" fill="none" ${S(5)}/></g>${star(40, 30, 8, "#fff")}${star(168, 124, 8, "#ffd84a")}`,
   today: () =>
     `<circle cx="100" cy="96" r="38" fill="#ffd84a" ${S()}/>` +
     [-60, -30, 0, 30, 60].map((d) => `<line x1="${(100 + Math.sin(deg(d)) * 46).toFixed(1)}" y1="${(96 - Math.cos(deg(d)) * 46).toFixed(1)}" x2="${(100 + Math.sin(deg(d)) * 66).toFixed(1)}" y2="${(96 - Math.cos(deg(d)) * 66).toFixed(1)}" ${S(5)}/>`).join("") +

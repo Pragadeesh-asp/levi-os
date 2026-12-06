@@ -46,9 +46,18 @@ export function isAiConfigured(): boolean {
   return getAiConfig() !== null;
 }
 
+/** Text, or text and pictures for a model that can see (a receipt photo). */
+export type ChatContent = string | ({ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } })[];
+
 export interface ChatMessage {
-  role: "system" | "user";
-  content: string;
+  role: "system" | "user" | "assistant";
+  content: ChatContent;
+}
+
+/** The model that reads photos: LEVI_VISION_MODEL, else the usual model. */
+export function visionModel(env: Record<string, string | undefined> = process.env): string | null {
+  const config = getAiConfig(env);
+  return config ? env.LEVI_VISION_MODEL?.trim() || config.model : null;
 }
 
 export interface ChatResult {
@@ -89,7 +98,7 @@ export function describeAiFailure(status: number, body: string, local = true): s
 
 export async function chat(
   messages: ChatMessage[],
-  options: { maxTokens?: number; temperature?: number; timeoutMs?: number; fetchImpl?: typeof fetch } = {},
+  options: { maxTokens?: number; temperature?: number; timeoutMs?: number; model?: string; fetchImpl?: typeof fetch } = {},
 ): Promise<ChatResult> {
   const config = getAiConfig();
   if (!config) throw new AiError(`AI is not set up. ${aiSetupHint()}`);
@@ -101,7 +110,7 @@ export async function chat(
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
       body: JSON.stringify({
-        model: config.model,
+        model: options.model ?? config.model,
         messages,
         temperature: options.temperature ?? 0.8,
         max_tokens: options.maxTokens ?? 1200,
@@ -143,7 +152,7 @@ const ATTEMPTS = 3;
 export async function ask<T>(
   messages: ChatMessage[],
   parse: (content: string) => T,
-  options: { temperature?: number; timeoutMs?: number } = {},
+  options: { temperature?: number; timeoutMs?: number; maxTokens?: number; model?: string } = {},
 ): Promise<{ value: T; model: string }> {
   let last: unknown;
   for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {

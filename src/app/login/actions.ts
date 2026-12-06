@@ -45,5 +45,5 @@ export async function signInWithPassword(_state: SignInResult | null, formData: 
     await supabase.auth.signOut({ scope: "local" });
     return notAllowed();
   }
-  redirect("/dashboard");
+  redirect("/home");
 }
