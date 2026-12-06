@@ -1,3 +1,4 @@
+import { matchCategory, type SpendCategory } from "./categories";
 import { addDays, isoWeekday } from "./dates";
 import { parseMinutes } from "./growth";
 import { MAX_AMOUNT_MINOR } from "./money";
@@ -55,21 +56,16 @@ const NOT_MONEY_BEFORE = /\b(?:at|by|till|until|before|after|chapter|page|pages|
 const DOING = /^(?:call|email|mail|message|text|meet|finish|write|go|run|walk|study|review|send|fix|clean|visit|practi[cs]e|do|make|plan|submit|learn|workout|exercise|complete|prepare|ask|book|check|start|build|test|apply|register|revise|solve|draw|cook|wash|water|update|create|organi[sz]e|schedule)\b/i;
 
 const CATEGORY_WORDS: [string, RegExp][] = [
-  // The player's own categories come first, so "majorette car games" is not "games" and "petrol" is not "transport".
-  ["hot wheels", /\b(?:hot ?wheels?)\b/i],
-  ["majorette", /\b(?:majorr?ett?e?s?|majorr?ate)\b/i],
-  ["games", /\b(?:games?|gaming|steam|playstation|ps[345]|xbox|nintendo|v-?bucks)\b/i],
-  ["petrol", /\b(?:petrol|diesel|fuel)\b/i],
-  ["snacks", /\b(?:snacks?|chips|biscuits?|chocolates?|candy|sweets|kurkure|samosas?|puffs?|cookies?)\b/i],
+  // General categories. A player's own categories (passed to parseQuickAdd) are checked first.
   ["groceries", /\b(?:grocer\w*|vegetables?|veggies|fruits?|milk|eggs?|rice|supermarket|bigbasket|blinkit|zepto|dmart)\b/i],
-  ["food", /\b(?:coffee|tea|chai|lunch|dinner|breakfast|food|pizza|burger|biryani|dosa|idli|parotta|juice|restaurant|hotel food|cafe|swiggy|zomato|ice ?cream|meals?)\b/i],
-  ["transport", /\b(?:bus|auto|taxi|cab|uber|ola|rapido|metro|parking|toll|fastag)\b/i],
+  ["food", /\b(?:coffee|tea|chai|lunch|dinner|breakfast|snacks?|chips|biscuits?|food|pizza|burger|biryani|dosa|idli|parotta|juice|restaurant|hotel food|cafe|swiggy|zomato|ice ?cream|meals?)\b/i],
+  ["transport", /\b(?:bus|auto|taxi|cab|uber|ola|rapido|metro|petrol|diesel|fuel|parking|toll|fastag)\b/i],
   ["travel", /\b(?:flight|train|hotel|trip|irctc|travel|hostel)\b/i],
   ["rent", /\brent\b/i],
   ["bills", /\b(?:recharge|electricity|eb|water bill|gas|wifi|internet|broadband|phone bill|bill|bills|subscription|netflix|spotify|prime|insurance|emi)\b/i],
   ["health", /\b(?:medicines?|doctor|hospital|pharmacy|tablets?|dentist|gym|protein|clinic)\b/i],
   ["learning", /\b(?:books?|course|fees?|tuition|exam|stationery|pens?|notebooks?|udemy|xerox|print(?:out)?s?)\b/i],
-  ["fun", /\b(?:movies?|cinema|concert|party|bowling|steam)\b/i],
+  ["fun", /\b(?:movies?|cinema|games?|gaming|concert|party|bowling|steam)\b/i],
   ["gifts", /\b(?:gifts?|present|donation|temple)\b/i],
   ["shopping", /\b(?:clothes|shirts?|t-?shirts?|shoes|jeans|dress|amazon|flipkart|myntra|bag|charger|headphones|earphones)\b/i],
 ];
@@ -124,12 +120,6 @@ const tidy = (text: string) =>
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const categoryOf = (text: string, words: [string, RegExp][]) => words.find(([, pattern]) => pattern.test(text))?.[0] ?? "other";
 
-/** The player's own categories have one spelling each, so "Hotwheels" and "majorrate" add up with the rest. */
-export function ownCategory(text: string): string | null {
-  const found = CATEGORY_WORDS.slice(0, 5).find(([, pattern]) => pattern.test(text));
-  return found ? found[0] : null;
-}
-
 const VISITING = /^(?:(?:i'?m|i am)\s+)?(?:at|went to|visited|visiting)\s+(?=\D)/i;
 const GRATEFUL = /^(?:i'?m\s+|i am\s+|feeling\s+)?(?:grateful|thankful)\s+(?:for|that|to)\s+|^thank god for\s+/i;
 const LEARNED = /^(?:today\s+)?(?:i\s+)?(?:learned|learnt|til)\b:?\s+(?:that\s+|about\s+)?/i;
@@ -163,8 +153,11 @@ function resolveDay(word: string, today: string, past: boolean): string {
   return past ? addDays(today, distance === 0 ? 0 : distance - 7) : addDays(today, distance || 7);
 }
 
-/** Reads a line. `chosen` is the kind the person picked instead of the suggested one. */
-export function parseQuickAdd(input: string, today: string, chosen?: QuickKind | null): QuickAdd | null {
+/**
+ * Reads a line. `chosen` is the kind the person picked instead of the suggested one.
+ * `categories` are the player's own spending categories, which win over the general ones.
+ */
+export function parseQuickAdd(input: string, today: string, chosen?: QuickKind | null, categories: readonly Pick<SpendCategory, "name" | "words">[] = []): QuickAdd | null {
   const line = input.replace(/\s+/g, " ").trim().slice(0, 300);
   if (!line) return null;
   const dayMatch = DAY_AT_END.exec(line);
@@ -221,6 +214,6 @@ export function parseQuickAdd(input: string, today: string, chosen?: QuickKind |
     text,
     amountMinor: found?.amountMinor ?? null,
     date: date > today ? today : date,
-    category: kind === "saving" ? "other" : categoryOf(words, kind === "income" ? INCOME_WORDS : CATEGORY_WORDS),
+    category: kind === "saving" ? "other" : kind === "income" ? categoryOf(words, INCOME_WORDS) : (matchCategory(words, categories) ?? categoryOf(words, CATEGORY_WORDS)),
   };
 }

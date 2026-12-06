@@ -1,6 +1,7 @@
 import { matchByName } from "../growth";
 import { MAX_AMOUNT_MINOR } from "../money";
-import { ownCategory, parseQuickAdd } from "../quick-add";
+import { matchCategory, type SpendCategory } from "../categories";
+import { parseQuickAdd } from "../quick-add";
 
 /**
  * What Levi understood from one chat message. Pure: the same words always mean the same thing,
@@ -27,6 +28,8 @@ export type ChatIntent =
 export interface Known {
   habits: readonly string[];
   missions: readonly string[];
+  /** The player's own spending categories, which win over the general ones. */
+  categories?: readonly Cat[];
 }
 
 export interface Understood {
@@ -54,7 +57,7 @@ export function peopleIn(text: string): string[] {
 }
 
 /** "spent 600 on dinner split with Arun and Priya". */
-export function parseSplit(line: string, today: string): Extract<ChatIntent, { type: "split" }> | null {
+export function parseSplit(line: string, today: string, categories: readonly Cat[] = []): Extract<ChatIntent, { type: "split" }> | null {
   let rest: string;
   let who: string;
   const tail = SPLIT_TAIL.exec(line);
@@ -73,7 +76,7 @@ export function parseSplit(line: string, today: string): Extract<ChatIntent, { t
     rest = `${rest} ${day[1]}`;
   }
   const people = peopleIn(who);
-  const bill = parseQuickAdd(rest, today, "expense");
+  const bill = parseQuickAdd(rest, today, "expense", categories);
   if (!people.length || !bill?.amountMinor) return null;
   return { type: "split", totalMinor: bill.amountMinor, people, category: bill.category, note: bill.text ? bill.text.slice(0, 200) : null, date: bill.date };
 }
@@ -106,7 +109,7 @@ export function understand(input: string, today: string, known: Known): Understo
   if (!line) return { intents: [], smallTalk: true };
   if (HELLO.test(line)) return { intents: [], smallTalk: true };
 
-  const split = parseSplit(line, today);
+  const split = parseSplit(line, today, known.categories);
   if (split) return { intents: [split], smallTalk: false };
 
   if (QUESTION.test(line) && !/^(?:did|done)\s+(?!i\b)/i.test(line)) return { intents: [{ type: "question", topic: questionTopic(line) }], smallTalk: false };
@@ -130,7 +133,7 @@ export function understand(input: string, today: string, known: Known): Understo
     if (item?.text) return { intents: [{ type: "mission_add", title: item.text.slice(0, 200), date: item.date }], smallTalk: false };
   }
 
-  const item = parseQuickAdd(line, today);
+  const item = parseQuickAdd(line, today, null, known.categories);
   if (!item) return { intents: [], smallTalk: true };
   switch (item.kind) {
     case "expense":
@@ -172,28 +175,30 @@ export function rupeesToMinor(value: unknown): number | null {
   const minor = Math.round(n * 100);
   return minor >= 1 && minor <= MAX_AMOUNT_MINOR ? minor : null;
 }
-const category = (value: unknown): string => {
+type Cat = Pick<SpendCategory, "name" | "words">;
+/** The AI's category, matched to one of the player's own when it means the same thing. */
+const category = (value: unknown, categories: readonly Cat[]): string => {
   const said = text(value, 40)?.toLowerCase() ?? "other";
-  return ownCategory(said) ?? said;
+  return matchCategory(said, categories) ?? said;
 };
 
 /**
  * Checks one action suggested by the AI (or sent back by the browser) and turns it into an
  * intent, or null when it is not something Levi can do. Amounts arrive in rupees.
  */
-export function cleanIntent(raw: unknown, today: string): ChatIntent | null {
+export function cleanIntent(raw: unknown, today: string, categories: readonly Cat[] = []): ChatIntent | null {
   if (!raw || typeof raw !== "object") return null;
   const a = raw as Record<string, unknown>;
   switch (a.type) {
     case "expense":
     case "income": {
       const amountMinor = rupeesToMinor(a.amount);
-      return amountMinor ? { type: a.type, amountMinor, category: category(a.category), note: text(a.note ?? a.what, 200), date: pastDate(a.date, today) } : null;
+      return amountMinor ? { type: a.type, amountMinor, category: category(a.category, categories), note: text(a.note ?? a.what, 200), date: pastDate(a.date, today) } : null;
     }
     case "split": {
       const totalMinor = rupeesToMinor(a.total ?? a.amount);
       const people = Array.isArray(a.people) ? peopleIn(a.people.filter((p): p is string => typeof p === "string").join(", ")) : [];
-      return totalMinor && people.length ? { type: "split", totalMinor, people, category: category(a.category), note: text(a.note ?? a.what, 200), date: pastDate(a.date, today) } : null;
+      return totalMinor && people.length ? { type: "split", totalMinor, people, category: category(a.category, categories), note: text(a.note ?? a.what, 200), date: pastDate(a.date, today) } : null;
     }
     case "study": {
       const subject = text(a.subject, 80);

@@ -42,6 +42,8 @@ export interface SessionContext {
   timeZone: string;
   /** The user's local `YYYY-MM-DD` right now — never the server's UTC date. */
   today: string;
+  /** False until the player has answered (or skipped) the first-time welcome questions. */
+  onboarded: boolean;
 }
 
 /**
@@ -58,11 +60,10 @@ export const getSessionContext = cache(async (now: Date = new Date()): Promise<S
   } = await supabase.auth.getUser();
   if (!user || !isAllowedUser(user)) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, display_name, time_zone")
-    .eq("id", user.id)
-    .maybeSingle();
+  const read = (columns: string) => supabase.from("profiles").select(columns).eq("id", user.id).maybeSingle<{ display_name: string | null; time_zone: string; onboarded_at?: string | null }>();
+  const first = await read("display_name, time_zone, onboarded_at");
+  // A database without the welcome column yet still signs people in.
+  const profile = first.error ? (await read("display_name, time_zone")).data : first.data;
 
   // A profile is created by a database trigger; fall back defensively rather than crashing.
   const timeZone = profile?.time_zone ?? "UTC";
@@ -72,7 +73,8 @@ export const getSessionContext = cache(async (now: Date = new Date()): Promise<S
   } catch {
     today = toCalendarDate(now, "UTC");
   }
-  return { supabase, userId: user.id, displayName: profile?.display_name ?? null, timeZone, today };
+  const onboarded = !profile || profile.onboarded_at !== null;
+  return { supabase, userId: user.id, displayName: profile?.display_name ?? null, timeZone, today, onboarded };
 });
 
 export async function getPlayerStats(supabase: SupabaseServerClient): Promise<PlayerStats | null> {

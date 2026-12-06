@@ -43,7 +43,7 @@ export interface Database {
   public: {
     Tables: {
       profiles: {
-        Row: { id: string; display_name: string | null; time_zone: string; created_at: string; updated_at: string };
+        Row: { id: string; display_name: string | null; time_zone: string; created_at: string; updated_at: string; onboarded_at: string | null };
         Insert: { id: string; display_name?: string | null; time_zone?: string };
         Update: { display_name?: string | null; time_zone?: string };
         Relationships: [];
@@ -354,6 +354,13 @@ export interface Database {
         Insert: never;
         /** Only whether it was paid back. */
         Update: { settled_on?: string | null };
+        Relationships: [];
+      };
+      spending_categories: {
+        Row: { id: string; user_id: string; name: string; icon: string; color: string; words: string[]; pinned: boolean; position: number; created_at: string };
+        Insert: { name: string; icon?: string; color?: string; words?: string[]; pinned?: boolean; position?: number };
+        /** The name changes only through rename_spending_category(). */
+        Update: { icon?: string; color?: string; words?: string[]; pinned?: boolean; position?: number };
         Relationships: [];
       };
       money_budgets: {
@@ -716,6 +723,8 @@ export interface Database {
         Args: { p_total_minor: number; p_people: string[]; p_category?: string | null; p_note?: string | null; p_date?: string | null };
         Returns: string;
       };
+      rename_spending_category: { Args: { p_id: string; p_name: string }; Returns: undefined };
+      finish_welcome: { Args: Record<string, never>; Returns: undefined };
       money_totals: {
         Args: { p_from: string; p_to: string };
         Returns: { month: string; kind: MoneyKind; category: string; total_minor: number; entries: number }[];

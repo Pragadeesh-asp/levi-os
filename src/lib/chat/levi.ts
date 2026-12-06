@@ -7,7 +7,7 @@ import { getPlaces, getSubjects } from "@/lib/growth-queries";
 import { isScheduledOn, scheduleFromWeekdays } from "@/lib/habits";
 import { LIST_KINDS } from "@/lib/lists";
 import { rupees } from "@/lib/money";
-import { getMoneyTotals, getSavingsGoals } from "@/lib/money-queries";
+import { getMoneyTotals, getSavingsGoals, getSpendCategories } from "@/lib/money-queries";
 import {
   getAnalyticsRange,
   getHabitLogsBetween,
@@ -29,16 +29,19 @@ export interface ChatState {
   context: ChatContext;
   missions: MissionRow[];
   habits: (HabitSummary & { dueToday: boolean; doneToday: boolean })[];
+  /** The player's own spending categories and the words that mean them. */
+  categories: { name: string; words: string[] }[];
 }
 
 export async function loadChatState(session: SessionContext): Promise<ChatState> {
   const { supabase, today, displayName } = session;
-  const [stats, missions, summaries, logs, subjects] = await Promise.all([
+  const [stats, missions, summaries, logs, subjects, categories] = await Promise.all([
     getPlayerStats(supabase),
     getMissionsForDate(supabase, today),
     getHabitSummaries(supabase, today),
     getHabitLogsBetween(supabase, today, today),
     getSubjects(supabase),
+    getSpendCategories(supabase).catch(() => []),
   ]);
   const done = new Set(logs.filter((log) => log.completed).map((log) => log.habit_id));
   const habits = summaries.map((h) => ({
@@ -50,6 +53,7 @@ export async function loadChatState(session: SessionContext): Promise<ChatState>
   return {
     missions,
     habits,
+    categories: categories.map((c) => ({ name: c.name, words: c.words })),
     context: {
       name: displayName,
       today,
@@ -59,6 +63,7 @@ export async function loadChatState(session: SessionContext): Promise<ChatState>
       missionsDone: missions.filter((m) => m.status === "completed").map((m) => m.title),
       habits: habits.map((h) => ({ name: h.name, streak: h.current_streak, dueToday: h.dueToday, doneToday: h.doneToday })),
       subjects: subjects.filter((s) => !s.archived_at).map((s) => s.name),
+      categories: categories.map((c) => c.name),
     },
   };
 }

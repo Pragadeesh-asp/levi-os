@@ -1,3 +1,5 @@
+import type { Route } from "next";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { HubStrip, MobileNav, SidebarNav } from "@/components/nav";
 import { AchievementToast, SakugaScripts } from "@/components/Sakuga";
@@ -30,6 +32,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
+
+  // A new player answers a few questions first, so the app starts out as theirs.
+  if (!session.onboarded) redirect("/welcome" as Route);
 
   // The level only drives the level-up moment; if stats can't load, the pages say why.
   const level = await getPlayerStats(session.supabase).then((stats) => stats?.level ?? null, () => null);

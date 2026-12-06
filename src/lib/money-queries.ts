@@ -1,3 +1,4 @@
+import { spendButtons, type SpendButton } from "@/lib/categories";
 import { monthRange, shiftMonth, type MoneyTotal, type SavingsGoal } from "@/lib/money";
 import type { SupabaseServerClient } from "@/lib/queries";
 import type { ListItem } from "@/lib/lists";
@@ -59,4 +60,28 @@ export async function getFinishedListItems(supabase: SupabaseServerClient, kind:
     .limit(limit);
   if (error) throw new Error(`Could not load what you finished: ${error.message}`);
   return data ?? [];
+}
+
+export type SpendCategoryRow = Tables<"spending_categories">;
+
+/** The player's own spending categories, in their chosen order. */
+export async function getSpendCategories(supabase: SupabaseServerClient): Promise<SpendCategoryRow[]> {
+  const { data, error } = await supabase.from("spending_categories").select("*").order("position").order("name");
+  if (error) throw new Error(`Could not load your categories: ${error.message}`);
+  return data ?? [];
+}
+
+/** How often each category was used for spending over the last three months, this one included. */
+export async function getSpendUsage(supabase: SupabaseServerClient, month: string): Promise<Record<string, number>> {
+  const usage: Record<string, number> = {};
+  for (const row of await getMoneyTotals(supabase, month, 3)) {
+    if (row.kind === "expense") usage[row.category] = (usage[row.category] ?? 0) + row.entries;
+  }
+  return usage;
+}
+
+/** The Quick spend buttons for this player: their own categories first, most used first. */
+export async function getSpendButtons(supabase: SupabaseServerClient, month: string): Promise<SpendButton[]> {
+  const [categories, usage] = await Promise.all([getSpendCategories(supabase), getSpendUsage(supabase, month)]);
+  return spendButtons(categories, usage);
 }

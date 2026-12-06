@@ -10,17 +10,11 @@ describe("parseQuickAdd", () => {
     ["coffee 80", { kind: "expense", text: "coffee", amountMinor: 8_000, category: "food", date: today }],
     ["80 coffee", { kind: "expense", text: "coffee", amountMinor: 8_000, category: "food" }],
     ["₹80.50 bus", { kind: "expense", text: "bus", amountMinor: 8_050, category: "transport" }],
-    ["hot wheels 300", { kind: "expense", text: "hot wheels", amountMinor: 30_000, category: "hot wheels" }],
-    ["spent 450 on Hotwheels", { kind: "expense", amountMinor: 45_000, category: "hot wheels" }],
-    ["majorette car games 600", { kind: "expense", amountMinor: 60_000, category: "majorette" }],
-    ["spent 250 on majorrate", { kind: "expense", amountMinor: 25_000, category: "majorette" }],
-    ["games 999", { kind: "expense", text: "games", amountMinor: 99_900, category: "games" }],
-    ["spent 499 on a ps5 game", { kind: "expense", amountMinor: 49_900, category: "games" }],
-    ["petrol 500", { kind: "expense", text: "petrol", amountMinor: 50_000, category: "petrol" }],
-    ["paid 1,000 for fuel", { kind: "expense", amountMinor: 100_000, category: "petrol" }],
-    ["snacks 60", { kind: "expense", text: "snacks", amountMinor: 6_000, category: "snacks" }],
-    ["chips and biscuits 45", { kind: "expense", amountMinor: 4_500, category: "snacks" }],
-    ["food 200", { kind: "expense", text: "food", amountMinor: 20_000, category: "food" }],
+    // Without categories of their own, everyday words land in the general ones.
+    ["petrol 500", { kind: "expense", text: "petrol", amountMinor: 50_000, category: "transport" }],
+    ["snacks 60", { kind: "expense", text: "snacks", amountMinor: 6_000, category: "food" }],
+    ["games 999", { kind: "expense", text: "games", amountMinor: 99_900, category: "fun" }],
+    ["hot wheels 300", { kind: "expense", text: "hot wheels", amountMinor: 30_000, category: "other" }],
     ["spent 1,200 on shoes yesterday", { kind: "expense", text: "shoes", amountMinor: 120_000, category: "shopping", date: "2026-12-03" }],
     ["paid rs 500 for recharge", { kind: "expense", text: "recharge", amountMinor: 50_000, category: "bills" }],
     ["lunch 150 rupees monday", { kind: "expense", text: "lunch", amountMinor: 15_000, date: "2026-11-30" }],
@@ -93,5 +87,32 @@ describe("parseQuickAdd", () => {
     const started = Date.now();
     expect(read("a ".repeat(50_000) + "9".repeat(50_000))).not.toBeNull();
     expect(Date.now() - started).toBeLessThan(500);
+  });
+});
+
+describe("parseQuickAdd with the player's own categories", () => {
+  const mine = [
+    { name: "hot wheels", words: ["hotwheels", "hot wheel"] },
+    { name: "majorette", words: ["majorrate", "majorette cars"] },
+    { name: "games", words: ["gaming", "ps5", "steam"] },
+    { name: "petrol", words: ["fuel", "diesel"] },
+    { name: "snacks", words: ["chips", "biscuits"] },
+  ];
+  const own = (line: string) => parseQuickAdd(line, today, null, mine);
+  it.each([
+    ["hot wheels 300", "hot wheels"],
+    ["spent 450 on Hotwheels", "hot wheels"],
+    ["majorette car games 600", "majorette"],
+    ["spent 250 on majorrate", "majorette"],
+    ["spent 499 on a ps5 game", "games"],
+    ["paid 1,000 for fuel", "petrol"],
+    ["chips and biscuits 45", "snacks"],
+    ["lunch 150", "food"],
+    ["₹80 bus", "transport"],
+  ])("%s → %s", (line, category) => {
+    expect(own(line)?.category).toBe(category);
+  });
+  it("never reads a category into income", () => {
+    expect(own("got 500 refund for petrol")?.category).toBe("refund");
   });
 });

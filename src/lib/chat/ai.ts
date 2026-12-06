@@ -1,3 +1,4 @@
+import type { SpendCategory } from "../categories";
 import type { ChatMessage } from "../ai/client";
 import { extractJson } from "../ai/prompts";
 import { cleanIntent, rupeesToMinor, type ChatIntent } from "./understand";
@@ -12,6 +13,8 @@ export interface ChatContext {
   missionsDone: string[];
   habits: { name: string; streak: number; dueToday: boolean; doneToday: boolean }[];
   subjects: string[];
+  /** The player's own spending category names. */
+  categories: string[];
 }
 
 export interface Turn {
@@ -41,7 +44,7 @@ Action shapes (amounts in rupees as numbers, dates as YYYY-MM-DD, leave date out
 {"type":"saving","goal":"laptop","amount":500}
 {"type":"question","topic":"today|week|streaks|money|owed|help"}   (when they ask about their day, week, streaks, spending or who owes them; the app adds the numbers, so do not make any up)
 
-Spending categories: hot wheels (Hot Wheels toy cars), majorette (Majorette toy cars), games (video games, game top-ups), petrol, snacks, food, groceries, transport, shopping, bills, rent, health, learning, fun, gifts, travel, other.`;
+For spending, use one of the player's own categories (listed below) whenever it fits. Otherwise use a general one: food, groceries, transport, shopping, bills, rent, health, learning, fun, gifts, travel, other.`;
 
 export function describeChatContext(c: ChatContext): string {
   const habits = c.habits.length
@@ -53,6 +56,7 @@ export function describeChatContext(c: ChatContext): string {
     `Done today: ${c.missionsDone.length ? c.missionsDone.join("; ") : "nothing yet"}.`,
     `Habits: ${habits}.`,
     `Subjects they study: ${c.subjects.length ? c.subjects.join(", ") : "none yet"}.`,
+    `Their spending categories: ${c.categories.length ? c.categories.join(", ") : "none of their own yet"}.`,
   ].join("\n");
 }
 
@@ -70,12 +74,12 @@ export interface AiTurn {
   intents: ChatIntent[];
 }
 
-export function parseChatReply(text: string, today: string): AiTurn {
+export function parseChatReply(text: string, today: string, categories: readonly Pick<SpendCategory, "name" | "words">[] = []): AiTurn {
   const data = extractJson(text, "reply");
   const reply = typeof data.reply === "string" ? data.reply.replace(/\s+/g, " ").trim().slice(0, 600) : "";
   const intents = (Array.isArray(data.actions) ? data.actions : [])
     .slice(0, 6)
-    .map((action) => cleanIntent(action, today))
+    .map((action) => cleanIntent(action, today, categories))
     .filter((intent): intent is ChatIntent => intent !== null);
   if (!reply && !intents.length) throw new Error("The AI gave an empty answer. Try again.");
   return { reply, intents };
@@ -89,12 +93,13 @@ export interface Receipt {
   items: { name: string; amountMinor: number | null }[];
 }
 
-export function receiptMessages(imageDataUrl: string, today: string): ChatMessage[] {
+export function receiptMessages(imageDataUrl: string, today: string, categories: readonly string[] = []): ChatMessage[] {
+  const choices = [...new Set([...categories, "food", "groceries", "transport", "shopping", "bills", "rent", "health", "learning", "fun", "gifts", "travel", "other"])].join("|");
   return [
     {
       role: "system",
       content: `You read shop receipts and bills from photos. Today is ${today}. Amounts are Indian rupees unless the receipt says otherwise.
-Answer ONLY with JSON: {"merchant": "...", "total": 0, "category": "hot wheels|majorette|games|petrol|snacks|food|groceries|transport|shopping|bills|rent|health|learning|fun|gifts|travel|other", "date": "YYYY-MM-DD or null", "items": [{"name": "...", "amount": 0}]}.
+Answer ONLY with JSON: {"merchant": "...", "total": 0, "category": "${choices}", "date": "YYYY-MM-DD or null", "items": [{"name": "...", "amount": 0}]}.
 "total" is the final amount paid, after tax and discounts. List at most 12 items. If the photo is not a receipt, answer {"total": 0}.`,
     },
     {

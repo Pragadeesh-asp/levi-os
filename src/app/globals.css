@@ -1098,3 +1098,54 @@ details.utility > summary:hover { color: var(--ink); }
 .login-tabs button { min-height: 40px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); font: 800 0.9rem var(--font); cursor: pointer; }
 .login-tabs button:hover { background: var(--sec-soft); }
 .login-tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.quick-spend-add { text-decoration: none; border-style: dashed; }
+.quick-spend .row-between h2 { margin: 0; }
+
+/* Spending categories */
+.cat-pick { margin: 0; padding: 0; border: 0; }
+.cat-pick legend { margin-bottom: 6px; font-weight: 800; }
+.cat-icons, .cat-colors, .cat-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cat-icon-choice, .cat-color-choice { position: relative; cursor: pointer; }
+.cat-icon-choice input, .cat-color-choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.cat-icon-choice > span { display: grid; place-items: center; width: 46px; height: 46px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); }
+.cat-icon-choice input:checked + span { background: #fff6cf; box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
+.cat-color-choice > span { display: block; width: 38px; height: 38px; border: 2px solid var(--ink); border-radius: 50%; }
+.cat-color-choice input:checked + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+.cat-icon-choice input:focus-visible + span, .cat-color-choice input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cat-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.cat-row { padding: 12px; border: 2.5px solid var(--ink); border-radius: 16px; background: #fff; box-shadow: 4px 5px 0 var(--qs); }
+.cat-row-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cat-row-head .quick-spend-icon { margin: 0; flex: none; }
+.cat-row-text { display: grid; flex: 1 1 180px; min-width: 0; }
+.cat-row-text b { font: italic 900 1.1rem var(--font-display); }
+.cat-edit { margin-top: 10px; }
+.cat-edit summary { cursor: pointer; font-weight: 800; min-height: 32px; }
+.cat-edit[open] { display: grid; gap: 10px; }
+
+/* First-time welcome */
+.welcome-panel { gap: 14px; }
+.welcome-steps { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.welcome-steps li { flex: 1; height: 8px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; }
+.welcome-steps li.done { background: var(--accent); }
+.welcome-steps li[aria-current="step"] { background: #ffd84a; }
+.welcome-areas { display: grid; gap: 10px; }
+.welcome-area { display: grid; gap: 2px; padding: 12px 14px; border: 2.5px solid var(--ink); border-radius: 16px; background: #fff; color: var(--ink); text-align: left; font: inherit; cursor: pointer; box-shadow: 4px 5px 0 var(--sec); }
+.welcome-area b { font: italic 900 1.1rem var(--font-display); }
+.welcome-area span { color: var(--ink-muted); font-size: 0.9rem; }
+.welcome-area[aria-pressed="true"] { background: #fff6cf; box-shadow: 2px 2px 0 var(--ink); }
+.welcome-area[aria-pressed="true"] b::after { content: "  ✓"; }
+.welcome-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.welcome-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); font: 800 0.92rem var(--font); cursor: pointer; box-shadow: 2px 3px 0 var(--qs, var(--sec)); }
+.welcome-chip[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+.welcome-own { display: flex; gap: 8px; margin-top: 10px; }
+.welcome-own input { flex: 1; min-width: 0; }
+.welcome-summary { display: grid; gap: 6px; margin: 0; padding-left: 20px; }
+.welcome-nav { display: flex; justify-content: space-between; gap: 10px; }
+.welcome-screen .login-stage { min-height: 100%; }
+@media (max-width: 899px) {
+  .welcome-screen .login-stage { min-height: 150px; }
+  .welcome-screen .login-hero { display: flex; align-items: center; gap: 12px; }
+  .welcome-screen .login-levi { width: 96px; height: 96px; }
+  .welcome-screen .login-logo { font-size: 2rem; }
+  .welcome-screen .login-tag { display: none; }
+}

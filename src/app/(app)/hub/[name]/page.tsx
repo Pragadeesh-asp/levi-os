@@ -10,7 +10,7 @@ import { formatMinutes } from "@/lib/growth";
 import { getJournalDays, getPlaces } from "@/lib/growth-queries";
 import { isScheduledOn, scheduleFromWeekdays } from "@/lib/habits";
 import { rupees, spentBy } from "@/lib/money";
-import { getMoneyTotals, getOpenListItems, getSavingsGoals } from "@/lib/money-queries";
+import { getMoneyTotals, getOpenListItems, getSavingsGoals, getSpendButtons } from "@/lib/money-queries";
 import {
   getAnalyticsRange,
   getFocusSummary,
@@ -140,7 +140,8 @@ export default async function HubPage({ params }: { params: Promise<{ name: stri
   const session = await getSessionContext();
   if (!session) return <SignedOutState module={hub.name} />;
   const tiles = await tilesFor(hub.key, session);
-  const quick = hub.key === "money" ? spentBy(await safe(getMoneyTotals(session.supabase, session.today.slice(0, 7)), []), session.today.slice(0, 7)) : null;
+  const month = session.today.slice(0, 7);
+  const [quick, buttons] = hub.key === "money" ? await Promise.all([safe(getMoneyTotals(session.supabase, month), []).then((t) => spentBy(t, month)), safe(getSpendButtons(session.supabase, month), [])]) : [null, []];
   return (
     <div className="hub-page">
       <header className="hub-head">
@@ -152,7 +153,7 @@ export default async function HubPage({ params }: { params: Promise<{ name: stri
           <p className="muted">{hub.blurb}</p>
         </div>
       </header>
-      {quick ? <QuickSpend action={addEntry} today={session.today} totals={quick} /> : null}
+      {quick ? <QuickSpend action={addEntry} today={session.today} buttons={buttons} totals={quick} /> : null}
       <div className="hub-tiles">
         {tiles.map((tile) => (
           <Link key={tile.title} href={tile.href as Route} className="hub-tile">
