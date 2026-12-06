@@ -9,6 +9,7 @@ import { cleanAmount, cleanCategory, rupees } from "@/lib/money";
 function refreshMoney() {
   revalidatePath("/money");
   revalidatePath("/dashboard");
+  revalidatePath("/hub/money");
 }
 
 function readEntry(formData: FormData) {

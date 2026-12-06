@@ -2,13 +2,14 @@ import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Levi } from "@/components/Levi";
+import { QuickSpend } from "@/components/QuickSpend";
 import { ConfigurationNotice, SignedOutState } from "@/components/ui";
 import { getSideQuests } from "@/lib/ai/context";
 import { addDays } from "@/lib/dates";
 import { formatMinutes } from "@/lib/growth";
 import { getJournalDays, getPlaces } from "@/lib/growth-queries";
 import { isScheduledOn, scheduleFromWeekdays } from "@/lib/habits";
-import { rupees } from "@/lib/money";
+import { rupees, spentBy } from "@/lib/money";
 import { getMoneyTotals, getOpenListItems, getSavingsGoals } from "@/lib/money-queries";
 import {
   getAnalyticsRange,
@@ -21,6 +22,7 @@ import {
   isSupabaseConfigured,
   type SessionContext,
 } from "@/lib/queries";
+import { addEntry } from "../../money/actions";
 import { GROUPS, hubFor, ICONS, SECTIONS, type HubKey } from "@/lib/sections";
 import { sumDays } from "@/lib/analytics";
 
@@ -138,6 +140,7 @@ export default async function HubPage({ params }: { params: Promise<{ name: stri
   const session = await getSessionContext();
   if (!session) return <SignedOutState module={hub.name} />;
   const tiles = await tilesFor(hub.key, session);
+  const quick = hub.key === "money" ? spentBy(await safe(getMoneyTotals(session.supabase, session.today.slice(0, 7)), []), session.today.slice(0, 7)) : null;
   return (
     <div className="hub-page">
       <header className="hub-head">
@@ -149,6 +152,7 @@ export default async function HubPage({ params }: { params: Promise<{ name: stri
           <p className="muted">{hub.blurb}</p>
         </div>
       </header>
+      {quick ? <QuickSpend action={addEntry} today={session.today} totals={quick} /> : null}
       <div className="hub-tiles">
         {tiles.map((tile) => (
           <Link key={tile.title} href={tile.href as Route} className="hub-tile">

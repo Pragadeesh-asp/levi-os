@@ -10,7 +10,7 @@ export const CURRENCY_SYMBOL = "₹";
 /** The same ceiling as the database: ten billion rupees. */
 export const MAX_AMOUNT_MINOR = 1_000_000_000_000;
 
-export const EXPENSE_CATEGORIES = ["food", "groceries", "transport", "shopping", "bills", "rent", "health", "learning", "fun", "gifts", "travel", "other"] as const;
+export const EXPENSE_CATEGORIES = ["food", "snacks", "petrol", "hot wheels", "majorette", "groceries", "transport", "shopping", "bills", "rent", "health", "learning", "fun", "gifts", "travel", "other"] as const;
 export const INCOME_CATEGORIES = ["salary", "freelance", "gift", "refund", "interest", "other"] as const;
 
 /** ₹1,23,456 or ₹80.50: paise are shown only when there are some. */
@@ -74,6 +74,15 @@ export interface MoneyTotal {
   category: string;
   total_minor: number;
   entries: number;
+}
+
+/** What was spent in each category during `month` (a `YYYY-MM`). */
+export function spentBy(totals: MoneyTotal[], month: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const row of totals) {
+    if (row.kind === "expense" && row.month.slice(0, 7) === month) out[row.category] = (out[row.category] ?? 0) + row.total_minor;
+  }
+  return out;
 }
 
 export interface MonthSummary {

@@ -55,9 +55,14 @@ const NOT_MONEY_BEFORE = /\b(?:at|by|till|until|before|after|chapter|page|pages|
 const DOING = /^(?:call|email|mail|message|text|meet|finish|write|go|run|walk|study|review|send|fix|clean|visit|practi[cs]e|do|make|plan|submit|learn|workout|exercise|complete|prepare|ask|book|check|start|build|test|apply|register|revise|solve|draw|cook|wash|water|update|create|organi[sz]e|schedule)\b/i;
 
 const CATEGORY_WORDS: [string, RegExp][] = [
+  // The player's own categories come first, so "majorette car games" is not "fun" and "petrol" is not "transport".
+  ["hot wheels", /\b(?:hot ?wheels?)\b/i],
+  ["majorette", /\b(?:majorr?ett?e?s?|majorr?ate)\b/i],
+  ["petrol", /\b(?:petrol|diesel|fuel)\b/i],
+  ["snacks", /\b(?:snacks?|chips|biscuits?|chocolates?|candy|sweets|kurkure|samosas?|puffs?|cookies?)\b/i],
   ["groceries", /\b(?:grocer\w*|vegetables?|veggies|fruits?|milk|eggs?|rice|supermarket|bigbasket|blinkit|zepto|dmart)\b/i],
-  ["food", /\b(?:coffee|tea|chai|lunch|dinner|breakfast|snacks?|food|pizza|burger|biryani|dosa|idli|parotta|juice|restaurant|hotel food|cafe|swiggy|zomato|ice ?cream|meals?)\b/i],
-  ["transport", /\b(?:bus|auto|taxi|cab|uber|ola|rapido|metro|petrol|diesel|fuel|parking|toll|fastag)\b/i],
+  ["food", /\b(?:coffee|tea|chai|lunch|dinner|breakfast|food|pizza|burger|biryani|dosa|idli|parotta|juice|restaurant|hotel food|cafe|swiggy|zomato|ice ?cream|meals?)\b/i],
+  ["transport", /\b(?:bus|auto|taxi|cab|uber|ola|rapido|metro|parking|toll|fastag)\b/i],
   ["travel", /\b(?:flight|train|hotel|trip|irctc|travel|hostel)\b/i],
   ["rent", /\brent\b/i],
   ["bills", /\b(?:recharge|electricity|eb|water bill|gas|wifi|internet|broadband|phone bill|bill|bills|subscription|netflix|spotify|prime|insurance|emi)\b/i],
@@ -117,6 +122,12 @@ const tidy = (text: string) =>
     .trim();
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const categoryOf = (text: string, words: [string, RegExp][]) => words.find(([, pattern]) => pattern.test(text))?.[0] ?? "other";
+
+/** The player's own categories have one spelling each, so "Hotwheels" and "majorrate" add up with the rest. */
+export function ownCategory(text: string): string | null {
+  const found = CATEGORY_WORDS.slice(0, 4).find(([, pattern]) => pattern.test(text));
+  return found ? found[0] : null;
+}
 
 const VISITING = /^(?:(?:i'?m|i am)\s+)?(?:at|went to|visited|visiting)\s+(?=\D)/i;
 const GRATEFUL = /^(?:i'?m\s+|i am\s+|feeling\s+)?(?:grateful|thankful)\s+(?:for|that|to)\s+|^thank god for\s+/i;

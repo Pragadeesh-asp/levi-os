@@ -41,7 +41,7 @@ Action shapes (amounts in rupees as numbers, dates as YYYY-MM-DD, leave date out
 {"type":"saving","goal":"laptop","amount":500}
 {"type":"question","topic":"today|week|streaks|money|owed|help"}   (when they ask about their day, week, streaks, spending or who owes them; the app adds the numbers, so do not make any up)
 
-Spending categories: food, groceries, transport, shopping, bills, rent, health, learning, fun, gifts, travel, other.`;
+Spending categories: hot wheels (Hot Wheels toy cars), majorette (Majorette toy cars and car games), petrol, snacks, food, groceries, transport, shopping, bills, rent, health, learning, fun, gifts, travel, other.`;
 
 export function describeChatContext(c: ChatContext): string {
   const habits = c.habits.length
@@ -94,7 +94,7 @@ export function receiptMessages(imageDataUrl: string, today: string): ChatMessag
     {
       role: "system",
       content: `You read shop receipts and bills from photos. Today is ${today}. Amounts are Indian rupees unless the receipt says otherwise.
-Answer ONLY with JSON: {"merchant": "...", "total": 0, "category": "food|groceries|transport|shopping|bills|rent|health|learning|fun|gifts|travel|other", "date": "YYYY-MM-DD or null", "items": [{"name": "...", "amount": 0}]}.
+Answer ONLY with JSON: {"merchant": "...", "total": 0, "category": "hot wheels|majorette|petrol|snacks|food|groceries|transport|shopping|bills|rent|health|learning|fun|gifts|travel|other", "date": "YYYY-MM-DD or null", "items": [{"name": "...", "amount": 0}]}.
 "total" is the final amount paid, after tax and discounts. List at most 12 items. If the photo is not a receipt, answer {"total": 0}.`,
     },
     {

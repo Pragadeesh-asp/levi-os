@@ -1,6 +1,6 @@
 import { matchByName } from "../growth";
 import { MAX_AMOUNT_MINOR } from "../money";
-import { parseQuickAdd } from "../quick-add";
+import { ownCategory, parseQuickAdd } from "../quick-add";
 
 /**
  * What Levi understood from one chat message. Pure: the same words always mean the same thing,
@@ -172,7 +172,10 @@ export function rupeesToMinor(value: unknown): number | null {
   const minor = Math.round(n * 100);
   return minor >= 1 && minor <= MAX_AMOUNT_MINOR ? minor : null;
 }
-const category = (value: unknown): string => text(value, 40)?.toLowerCase() ?? "other";
+const category = (value: unknown): string => {
+  const said = text(value, 40)?.toLowerCase() ?? "other";
+  return ownCategory(said) ?? said;
+};
 
 /**
  * Checks one action suggested by the AI (or sent back by the browser) and turns it into an
