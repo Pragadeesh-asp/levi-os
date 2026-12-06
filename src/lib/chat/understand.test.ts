@@ -124,4 +124,11 @@ describe("cleanIntent", () => {
     expect(cleanIntent({ type: "study", subject: "Rust", minutes: 9999 }, today)).toBeNull();
     expect(cleanIntent("expense", today)).toBeNull();
   });
+  it("knows the player's own spending categories", () => {
+    expect(one("spent 300 on hot wheels").intents).toEqual([{ type: "expense", amountMinor: 30000, category: "hot wheels", note: "hot wheels", date: today }]);
+    expect(one("spent 500 on petrol").intents[0]).toMatchObject({ category: "petrol" });
+    expect(one("spent 40 on snacks").intents[0]).toMatchObject({ category: "snacks" });
+    expect(cleanIntent({ type: "expense", amount: 300, category: "Hotwheels", what: "new car" }, today)).toMatchObject({ category: "hot wheels" });
+    expect(cleanIntent({ type: "expense", amount: 300, category: "Majorette cars" }, today)).toMatchObject({ category: "majorette" });
+  });
 });

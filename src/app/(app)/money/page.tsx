@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionButton, ActionForm } from "@/components/ActionForm";
+import { QuickSpend } from "@/components/QuickSpend";
 import { Badge, ConfigurationNotice, EmptyState, Field, PageHeader, Panel, ProgressBar, SignedOutState, StatTile } from "@/components/ui";
 import { toCalendarDate } from "@/lib/dates";
 import {
@@ -13,6 +14,7 @@ import {
   monthLabel,
   rupees,
   shiftMonth,
+  spentBy,
   summarizeMonth,
   type GoalPlan,
   type SavingsGoal,
@@ -193,6 +195,12 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
           <option key={category} value={category} />
         ))}
       </datalist>
+
+      {month === thisMonth ? (
+        <Panel>
+          <QuickSpend action={addEntry} today={today} totals={spentBy(totals, thisMonth)} />
+        </Panel>
+      ) : null}
 
       <nav className="row-between" aria-label="Month" style={{ flexWrap: "nowrap" }}>
         <Link className="button secondary tiny" href={`/money?month=${shiftMonth(month, -1)}`} aria-label={`Show ${monthLabel(shiftMonth(month, -1))}`}>

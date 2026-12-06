@@ -1068,3 +1068,27 @@ details.utility > summary:hover { color: var(--ink); }
 .owed-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: var(--line-thin) dashed var(--edge); }
 .owed-row:first-child { border-top: 0; }
 .owed-row form { flex: none; }
+
+/* ==========================================================================
+   Quick spend: big buttons for the everyday spends
+   ========================================================================== */
+.quick-spend { display: grid; gap: 10px; }
+.quick-spend h2 { margin: 0; }
+.quick-spend > .muted { margin: 0; }
+.quick-spend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.quick-spend-button { display: grid; justify-items: start; align-content: start; gap: 4px; min-height: 124px; padding: 14px 14px 12px; border: var(--line) solid var(--ink); border-radius: 18px; background: #fff; color: var(--ink); text-align: left; font: inherit; cursor: pointer; box-shadow: 5px 6px 0 var(--qs); transition: transform 0.15s, box-shadow 0.15s; }
+.quick-spend-button:hover { transform: translate(-2px, -3px); box-shadow: 7px 9px 0 var(--qs); }
+.quick-spend-button:active { transform: translate(4px, 5px); box-shadow: 1px 1px 0 var(--qs); }
+.quick-spend-button[aria-pressed="true"] { background: #fff6cf; box-shadow: 2px 2px 0 var(--qs); transform: translate(3px, 4px); }
+.quick-spend-button b { font: italic 900 1.15rem var(--font-display); }
+.quick-spend-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; border: 2.5px solid var(--ink); border-radius: 14px; background: color-mix(in srgb, var(--qs) 30%, #fff); }
+.quick-spend-total { color: var(--ink-muted); font-size: 0.9rem; }
+.quick-spend-form { padding: 14px; border: 2.5px dashed var(--qs); border-radius: 18px; background: #faf9ff; }
+.hub-page .quick-spend { margin-bottom: 18px; padding: 16px; border: var(--line) solid var(--ink); border-radius: 20px; background: #fff; }
+@media (max-width: 899px) {
+  .quick-spend-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .quick-spend-button { min-height: 112px; padding: 12px 10px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-spend-button, .quick-spend-button:hover, .quick-spend-button:active, .quick-spend-button[aria-pressed="true"] { transition: none; transform: none; }
+}
