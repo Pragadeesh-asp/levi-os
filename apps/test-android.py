@@ -24,6 +24,7 @@ def until(text, seconds=90):
 def ok(what): print('OK   ' + what)
 
 try:
+    shell('settings put global hide_error_dialogs 1')  # the test phone is slow; its own warnings would cover the app
     adb('install', '-r', sys.argv[1])
     shell(f'am start -W -n {APP}/.MainActivity')
     print(until('sign in')); time.sleep(2); shot('1-sign-in'); ok('opens the sign-in page of the website')
