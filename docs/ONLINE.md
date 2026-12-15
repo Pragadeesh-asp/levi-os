@@ -14,7 +14,7 @@ copies use the same database, so they show the same data.
 | `FREELLMAPI_API_KEY`, `FREELLMAPI_BASE_URL`, `FREELLMAPI_MODEL` | optional: any OpenAI-compatible online AI service. FreeLLMAPI on the PC cannot be reached from the internet |
 
 `scripts/copy-hosting-settings.ps1` copies the first three to the clipboard; Vercel's first Key box accepts
-the whole paste. `vercel.json` runs the app in Sydney, next to the database.
+the whole paste. `vercel.json` runs the app in Mumbai, next to the database. LEVI Leveling has its own Supabase project since 2026-12-15 (`scripts/deploy/move-database.ps1`).
 
 AI suggestions send your interests, quests, missions, habits and recent days to that service.
 
