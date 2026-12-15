@@ -9,6 +9,9 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -41,10 +44,25 @@ public class MainActivity extends Activity {
     private static final int FILE = 1, PLACE = 2, NOTE = 3;
 
     private WebView web;
+    /** The page that could not be opened, or null. It is opened as soon as the internet is back. */
+    private String missed;
     private ValueCallback<Uri[]> waiting;
     private Uri photo;
     private String placeOrigin;
     private GeolocationPermissions.Callback placeAnswer;
+
+    private final ConnectivityManager.NetworkCallback internet = new ConnectivityManager.NetworkCallback() {
+        @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities can) {
+            if (can.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) runOnUiThread(MainActivity.this::again);
+        }
+    };
+
+    private void again() {
+        if (missed == null || isDestroyed()) return;
+        String page = missed;
+        missed = null;
+        web.loadUrl(page);
+    }
 
     static boolean ours(Uri url) {
         return url != null && "https".equals(url.getScheme()) && Uri.parse(SITE).getHost().equals(url.getHost()) && url.getPort() == -1;
@@ -73,6 +91,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Pages());
         web.setWebChromeClient(new Asks());
         web.setDownloadListener((url, agent, disposition, type, size) -> save(url, agent, disposition, type));
+        getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(internet);
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(SITE + page(getIntent(), "/home"));
     }
 
@@ -107,7 +126,7 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override protected void onPause() { super.onPause(); web.onPause(); CookieManager.getInstance().flush(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { getSystemService(ConnectivityManager.class).unregisterNetworkCallback(internet); web.destroy(); super.onDestroy(); }
 
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else moveTaskToBack(true); }
@@ -135,6 +154,7 @@ public class MainActivity extends Activity {
 
     private class Pages extends WebViewClient {
         @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            if ("levi:again".equals(request.getUrl().toString())) { again(); return true; }
             if (ours(request.getUrl())) return false;
             openOutside(request.getUrl());
             return true;
@@ -142,16 +162,15 @@ public class MainActivity extends Activity {
 
         @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             if (!request.isForMainFrame()) return;
-            String again = ours(request.getUrl()) ? request.getUrl().toString() : SITE + "/home";
-            view.loadDataWithBaseURL(again, OFFLINE.replace("AGAIN", again.replace("\"", "%22").replace("<", "%3C")), "text/html", "utf-8", again);
+            missed = ours(request.getUrl()) ? request.getUrl().toString() : SITE + "/home";
+            view.loadDataWithBaseURL(null, OFFLINE, "text/html", "utf-8", null);
         }
     }
 
     private static final String OFFLINE = "<!doctype html><meta name=viewport content='width=device-width'><title>No connection</title>"
             + "<body style='margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;font:17px/1.5 sans-serif;color:#1d1a4a'><main style='padding:24px'>"
             + "<h1 style='font-style:italic'>You're offline</h1><p>LEVI Leveling needs the internet to load your day. Everything you saved is safe.</p>"
-            + "<p><a style='display:inline-block;padding:13px 24px;border:3px solid;border-radius:15px;color:inherit;font-weight:800;text-decoration:none;box-shadow:5px 6px 0 #b8b3ff' href=\"AGAIN\">Try again</a></p></main>"
-            + "<script>addEventListener('online',()=>location.replace(document.querySelector('a').href))</script>";
+            + "<p><a style='display:inline-block;padding:13px 24px;border:3px solid;border-radius:15px;color:inherit;font-weight:800;text-decoration:none;box-shadow:5px 6px 0 #b8b3ff' href='levi:again'>Try again</a></p></main>";
 
     private class Asks extends WebChromeClient {
         @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> answer, FileChooserParams params) {
