@@ -26,7 +26,7 @@ def ok(what): print('OK   ' + what)
 try:
     adb('install', '-r', sys.argv[1])
     shell(f'am start -W -n {APP}/.MainActivity')
-    print(until('password')); time.sleep(2); shot('1-sign-in'); ok('opens the sign-in page of the website')
+    print(until('sign in')); time.sleep(2); shot('1-sign-in'); ok('opens the sign-in page of the website')
 
     shell(f'am start -a android.intent.action.VIEW -n {APP}/.MainActivity --es page "https://example.com"'); time.sleep(4)
     assert 'Example Domain' not in words(); ok('never opens another website inside')
@@ -44,7 +44,7 @@ try:
     shell(f'pm clear {APP}'); shell(f'am start -W -n {APP}/.MainActivity')
     until('offline'); shot('2-offline'); ok('says so when there is no internet')
     shell('cmd connectivity airplane-mode disable'); shell('svc wifi enable'); shell('svc data enable')
-    until('password', 120); ok('comes back by itself when the internet is back')
+    until('sign in', 120); ok('comes back by itself when the internet is back')
 
     crashes = [line for line in adb('logcat', '-d').splitlines() if 'FATAL EXCEPTION' in line]
     assert not crashes, crashes; ok('no crash')
