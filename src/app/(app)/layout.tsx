@@ -6,6 +6,7 @@ import { AchievementToast, SakugaScripts } from "@/components/Sakuga";
 import { QuickAdd } from "@/components/QuickAdd";
 import { LevelUpMoment } from "@/components/LevelUpMoment";
 import { Alive } from "@/components/Alive";
+import { Lively } from "@/components/Lively";
 import { SectionScope } from "@/components/Section";
 import { getPlayerStats, getSessionContext, isSupabaseConfigured } from "@/lib/queries";
 
@@ -58,6 +59,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <AchievementToast />
       <LevelUpMoment level={level} />
       <Alive />
+      <Lively />
     </SectionScope>
   );
 }

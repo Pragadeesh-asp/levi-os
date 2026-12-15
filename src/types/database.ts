@@ -356,6 +356,51 @@ export interface Database {
         Update: { settled_on?: string | null };
         Relationships: [];
       };
+      check_ins: {
+        Row: {
+          id: string;
+          user_id: string;
+          kind: "sleep" | "move" | "feel" | "did" | "goal";
+          entry_date: string;
+          bed_minute: number | null;
+          wake_minute: number | null;
+          quality: number | null;
+          minutes: number | null;
+          activity: string | null;
+          meters: number | null;
+          steps: number | null;
+          part: "body" | "mind" | "day" | "spend" | null;
+          score: number | null;
+          reasons: string[];
+          note: string | null;
+          mission_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          kind: "sleep" | "move" | "feel" | "did" | "goal";
+          entry_date: string;
+          bed_minute?: number | null;
+          wake_minute?: number | null;
+          quality?: number | null;
+          minutes?: number | null;
+          activity?: string | null;
+          meters?: number | null;
+          steps?: number | null;
+          part?: "body" | "mind" | "day" | "spend" | null;
+          score?: number | null;
+          reasons?: string[];
+          note?: string | null;
+          mission_id?: string | null;
+        };
+        Update: { reasons?: string[] };
+        Relationships: [];
+      };
+      levi_settings: {
+        Row: { user_id: string; style: string; tease: number; simple_words: boolean; bed_minute: number; wake_minute: number; ai_help: boolean; taught: Record<string, string>; created_at: string };
+        Insert: { user_id?: string; style?: string; tease?: number; simple_words?: boolean; bed_minute?: number; wake_minute?: number; ai_help?: boolean; taught?: Record<string, string> };
+        Update: { style?: string; tease?: number; simple_words?: boolean; bed_minute?: number; wake_minute?: number; ai_help?: boolean; taught?: Record<string, string> };
+        Relationships: [];
+      };
       spending_categories: {
         Row: { id: string; user_id: string; name: string; icon: string; color: string; words: string[]; pinned: boolean; position: number; created_at: string };
         Insert: { name: string; icon?: string; color?: string; words?: string[]; pinned?: boolean; position?: number };

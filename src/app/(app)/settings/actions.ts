@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { failure, success, type ActionResult } from "@/lib/action-result";
 import { requireUser } from "@/lib/auth";
 import { connectCode } from "@/lib/connect-code";
+import { cleanTalk, toMinute } from "@/lib/chat/talk-words";
 import { cleanId, cleanOptionalText, cleanTimeZone } from "@/lib/input-validation";
 import { cleanNewPassword } from "@/lib/sign-in";
 import { supabaseProjectUrl } from "@/lib/supabase/project-url";
@@ -36,6 +37,23 @@ export async function saveDisplayName(_state: ActionResult | null, formData: For
     return success("Display name saved.");
   } catch (error) {
     return failure(error, "The display name could not be saved.");
+  }
+}
+
+/** How Levi talks, the usual sleep times, and whether the chat may use AI. */
+export async function saveTalkSettings(_state: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  try {
+    const { supabase, userId } = await requireUser();
+    const bed = toMinute(String(formData.get("bed"))), wake = toMinute(String(formData.get("wake")));
+    if (bed === null || wake === null) throw new Error("Choose when you usually sleep and wake up.");
+    const patch = cleanTalk({ style: formData.get("style"), tease: Number(formData.get("tease")), simple: formData.get("simple") === "yes", bed, wake, ai: formData.get("ai") === "on" });
+    const { error } = await supabase.from("levi_settings").upsert({ user_id: userId, ...patch }, { onConflict: "user_id" });
+    if (error) throw new Error(error.message);
+    revalidatePath("/settings");
+    revalidatePath("/home");
+    return success("Saved. Levi will talk this way from now on.");
+  } catch (error) {
+    return failure(error, "Levi's settings could not be saved.");
   }
 }
 

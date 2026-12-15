@@ -1,4 +1,5 @@
 import type { ActionResult } from "@/lib/action-result";
+import { buzz } from "./lively";
 
 /** The window event AchievementToast listens for. */
 export const ACHIEVEMENT_EVENT = "levi:achievements";
@@ -41,6 +42,7 @@ export async function reward(
 ): Promise<void> {
   if (!result.ok) return;
   try {
+    buzz("good");
     if (result.unlocked?.length) celebrate(result.unlocked);
     if (!button || typeof button.done !== "function") return;
     button.done();

@@ -28,6 +28,8 @@ export const EXPORT_TABLES = {
   learning_subjects: ["id"],
   study_logs: ["id"],
   learning_cards: ["id"],
+  check_ins: ["id"],
+  levi_settings: ["user_id"],
 } as const satisfies Partial<Record<Table, readonly string[]>>;
 
 export const EXPORT_PAGE = 1000;

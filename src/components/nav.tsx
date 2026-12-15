@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { KeysButton } from "@/components/Lively";
 import { QuickAddButton } from "@/components/QuickAdd";
 import { GROUPS, hubOfPath, SECTIONS, sectionFor, type SectionGroup, type SectionKey } from "@/lib/sections";
 
@@ -121,6 +122,7 @@ export function SidebarNav() {
         <span className="nav-label">Quick add</span> <kbd>Q</kbd>
       </QuickAddButton>
       <div className="sidebar-foot">
+        {rail ? null : <KeysButton />}
         <PageLink sectionKey="settings" current={current.key === "settings"} />
         <form action="/auth/signout" method="post">
           <button className="button ghost tiny" type="submit">Sign out</button>

@@ -8,7 +8,10 @@ import { aiSetupHint, isAiConfigured } from "@/lib/ai/client";
 import { getAiPreferences } from "@/lib/ai/context";
 import { saveAiPreferences } from "../side-quests/actions";
 import { MIN_PASSWORD_LENGTH } from "@/lib/sign-in";
-import { saveDisplayName, savePassword, saveTimeZone } from "./actions";
+import { loadTalkSettings } from "@/lib/chat/talk";
+import { toTime } from "@/lib/chat/talk-words";
+import { STYLES, TEASES, type Style } from "@/lib/chat/voice";
+import { saveDisplayName, savePassword, saveTalkSettings, saveTimeZone } from "./actions";
 
 export const metadata: Metadata = { title: "Settings · LEVI Leveling" };
 
@@ -59,6 +62,7 @@ export default async function SettingsPage() {
   const { displayName, timeZone, today } = session;
   const prefs = await getAiPreferences(session);
   const aiReady = isAiConfigured();
+  const talk = (await loadTalkSettings(session))?.settings;
   const { data: connections, error: connectionsError } = await session.supabase
     .from("device_connections")
     .select("id, label, created_at, last_used_at")
@@ -111,6 +115,53 @@ export default async function SettingsPage() {
           </ActionForm>
         </div>
       </Panel>
+
+      {talk ? (
+        <Panel>
+          <div className="stack-sm" id="levi">
+            <p className="eyebrow">Levi</p>
+            <h2>How should Levi talk to you?</h2>
+            <p className="muted">Teasing is never about your body, looks, family, faith, health or money trouble, and it stops when you feel bad.</p>
+            <ActionForm action={saveTalkSettings} submitLabel="Save how Levi talks" resetOnSuccess={false}>
+              <fieldset className="talk-styles">
+                <legend>Way of talking</legend>
+                {(Object.keys(STYLES) as Style[]).map((style) => (
+                  <label key={style}>
+                    <input type="radio" name="style" value={style} defaultChecked={talk.style === style} />
+                    <span><b>{STYLES[style].name}</b>: {STYLES[style].example}</span>
+                  </label>
+                ))}
+              </fieldset>
+              <div className="field-row">
+                <Field label="Teasing" htmlFor="talk-tease">
+                  <select id="talk-tease" name="tease" defaultValue={String(talk.tease)}>
+                    {TEASES.map((label, i) => <option key={label} value={i}>{label}</option>)}
+                  </select>
+                </Field>
+                <Field label="English" htmlFor="talk-simple">
+                  <select id="talk-simple" name="simple" defaultValue={talk.simple ? "yes" : "no"}>
+                    <option value="no">Normal English</option>
+                    <option value="yes">Simple words</option>
+                  </select>
+                </Field>
+                <Field label="I usually sleep at" htmlFor="talk-bed">
+                  <input id="talk-bed" name="bed" type="time" defaultValue={toTime(talk.bed)} required />
+                </Field>
+                <Field label="I usually wake up at" htmlFor="talk-wake">
+                  <input id="talk-wake" name="wake" type="time" defaultValue={toTime(talk.wake)} required />
+                </Field>
+              </div>
+              <label className="row" style={{ gap: 8 }}>
+                <input type="checkbox" name="ai" defaultChecked={talk.ai} />
+                AI help in the chat
+              </label>
+              <p className="muted">
+                When this is on, messages Levi can&apos;t understand by itself and receipt photos go to an AI company, with your name, level and the names of your missions, habits, subjects and spending categories. Your saved mood, sleep, money and journal are not sent.
+              </p>
+            </ActionForm>
+          </div>
+        </Panel>
+      ) : null}
 
       <Panel>
         <div className="stack-sm" id="ai">

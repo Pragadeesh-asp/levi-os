@@ -4,8 +4,13 @@ import Link from "next/link";
 import type { Route } from "next";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { chatTurn, readReceipt, saveIntent, undoChat } from "@/app/(app)/home/actions";
+import { AskBubble, CareCard, type Question } from "@/components/CheckIn";
+import { CheckInFlow, type Screen } from "@/components/checkin-flow";
 import { Levi } from "@/components/Levi";
+import { buzz } from "@/lib/lively";
+import { SECTIONS, type SectionKey } from "@/lib/sections";
 import type { ChatCard, ChatReply, Mood, ReceiptReply } from "@/lib/chat/cards";
+import type { Talk } from "@/lib/chat/talk-words";
 
 export interface Greeting {
   hello: string;
@@ -15,29 +20,40 @@ export interface Greeting {
 
 type Message =
   | { id: string; from: "me"; text: string; photo?: string }
-  | { id: string; from: "levi"; text: string; mood: Mood; cards?: (ChatCard & { undone?: boolean })[]; unlocked?: string[]; receipt?: ReceiptReply & { saved?: boolean } };
+  | { id: string; from: "levi"; text: string; mood: Mood; cards?: (ChatCard & { undone?: boolean })[]; unlocked?: string[]; care?: boolean; receipt?: ReceiptReply & { saved?: boolean } };
 
 const STORE = "levi.chat.v1";
+/** The day of a message about self-harm: no jokes and no side quests until tomorrow. */
+const CARE = "levi.care";
 const ICON: Record<ChatCard["icon"], string> = {
-  money: "₹", split: "÷", study: "✎", habit: "🔥", mission: "◎", journal: "♥", list: "☰", visit: "⌖", saving: "★", info: "i", receipt: "🧾",
+  money: "₹", split: "÷", study: "✎", habit: "🔥", mission: "◎", journal: "♥", list: "☰", visit: "⌖", saving: "★", info: "i", receipt: "🧾", sleep: "☾", move: "➜", feel: "♥", done: "✓",
 };
 const TINT: Record<ChatCard["icon"], string> = {
-  money: "#fff3cf", split: "#fff3cf", study: "#fff8d6", habit: "#ffe9da", mission: "#ffe1e1", journal: "#ffe6f1", list: "#e8e6ff", visit: "#dff5ea", saving: "#fff3cf", info: "#e8e6ff", receipt: "#fff3cf",
+  money: "#fff3cf", split: "#fff3cf", study: "#fff8d6", habit: "#ffe9da", mission: "#ffe1e1", journal: "#ffe6f1", list: "#e8e6ff", visit: "#dff5ea", saving: "#fff3cf", info: "#e8e6ff", receipt: "#fff3cf", sleep: "#e8e6ff", move: "#dff5ea", feel: "#ffe6f1", done: "#dff5ea",
 };
-const QUICK: { label: string; fill?: string; send?: string; receipt?: true }[] = [
-  { label: "I studied…", fill: "studied " },
-  { label: "I spent…", fill: "spent " },
-  { label: "Split a bill", fill: "spent  on  split with " },
-  { label: "Scan a receipt", receipt: true },
-  { label: "Habit done", fill: "did my " },
-  { label: "Grateful for…", fill: "grateful for " },
-  { label: "What's left today?", send: "what's left today?" },
-  { label: "How's my week?", send: "how did my week go?" },
+const QUICK: { label: string; art: SectionKey; fill?: string; send?: string; receipt?: true }[] = [
+  { label: "I studied…", art: "learning", fill: "studied " },
+  { label: "I spent…", art: "money", fill: "spent " },
+  { label: "Split a bill", art: "owed", fill: "spent  on  split with " },
+  { label: "Scan a receipt", art: "lists", receipt: true },
+  { label: "Habit done", art: "habits", fill: "did my " },
+  { label: "Grateful for…", art: "journal", fill: "grateful for " },
+  { label: "What's left today?", art: "today", send: "what's left today?" },
+  { label: "How's my week?", art: "week", send: "how did my week go?" },
 ];
 const START_FILL: Record<string, string> = { split: "spent  on  split with ", spend: "spent ", study: "studied " };
 
 const rupees = (minor: number) => `₹${(minor / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const newId = () => Math.random().toString(36).slice(2);
+
+/** The small section picture on a quick button. */
+function ChipArt({ art }: { art: SectionKey }) {
+  return (
+    <svg className="chip-art" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={SECTIONS[art].icon} fill={SECTIONS[art].color} />
+    </svg>
+  );
+}
 
 function burst(target: Element | null, word: string) {
   if (!target || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -100,7 +116,7 @@ function Card({ card, onUndo }: { card: ChatCard & { undone?: boolean }; onUndo?
  * where it belongs, showing a card with Undo. Questions get answers from the real records.
  * The conversation stays in this browser tab only (sessionStorage), never in the database.
  */
-export function LeviChat({ greeting, aiOn, receiptsOn, start }: { greeting: Greeting; aiOn: boolean; receiptsOn: boolean; start: "receipt" | "split" | "spend" | "study" | null }) {
+export function LeviChat({ greeting, aiOn, receiptsOn, start, talk = null, name = null, spends = [] }: { greeting: Greeting; aiOn: boolean; receiptsOn: boolean; start: "receipt" | "split" | "spend" | "study" | null; talk?: Talk | null; name?: string | null; spends?: string[] }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState(start ? START_FILL[start] ?? "" : "");
   const [mood, setMood] = useState<Mood>(greeting.mood);
@@ -108,7 +124,14 @@ export function LeviChat({ greeting, aiOn, receiptsOn, start }: { greeting: Gree
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const file = useRef<HTMLInputElement>(null);
+  const friend = useRef<HTMLSpanElement>(null);
   const loaded = useRef(false);
+  const [question, setQuestion] = useState<Question | null>(null);
+  const [answered, setAnswered] = useState(false);
+  const [working, setWorking] = useState(false);
+  const flow = useRef<CheckInFlow | null>(null);
+  const kept = useRef<ChatCard[]>([]);
+  const thinking = pending || working;
 
   useEffect(() => {
     try {
@@ -136,22 +159,106 @@ export function LeviChat({ greeting, aiOn, receiptsOn, start }: { greeting: Gree
       }
     }
     log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" });
-  }, [messages, pending]);
+  }, [messages, thinking, question]);
 
   const history = () => messages.filter((m) => m.text).slice(-8).map((m) => ({ from: m.from, text: m.text }));
 
   const showReply = (reply: ChatReply) => {
     const unlockedLine = reply.unlocked?.length ? ` Achievement unlocked: ${reply.unlocked.join(", ")}!` : "";
-    setMessages((all) => [...all, { id: newId(), from: "levi", text: reply.text + unlockedLine, mood: reply.mood, cards: reply.cards, unlocked: reply.unlocked }]);
+    setMessages((all) => [...all, { id: newId(), from: "levi", text: reply.text + unlockedLine, mood: reply.mood, cards: reply.cards, unlocked: reply.unlocked, care: reply.care }]);
     setMood(reply.mood);
     if (reply.cards.some((c) => c.tone === "saved")) {
+      buzz("good");
       window.setTimeout(() => burst(log.current?.lastElementChild ?? null, reply.cards.some((c) => c.xp) ? "+XP!" : ["NICE!", "SAVED!", "DONE!"][Math.floor(Math.random() * 3)]), 60);
     }
   };
 
+  /** Lets the conversation run; a lost connection ends it with a friendly line. */
+  const run = (talking: Promise<void>) => {
+    talking.catch(() => {
+      setQuestion(null);
+      showReply({ text: "Oops, I couldn't reach the app just now. Check your connection and try again.", mood: "shy", cards: [] });
+    });
+  };
+
+  // Levi opens the conversation once for each visit. Typing something else simply leaves its question.
+  useEffect(() => {
+    if (!talk || flow.current) return;
+    const screen: Screen = {
+      ask: (asked, told) =>
+        new Promise((resolve) => {
+          setQuestion({
+            ...asked,
+            id: newId(),
+            answer: (answer) => {
+              buzz("tap");
+              setQuestion(null);
+              setAnswered(true);
+              setMessages((all) => [
+                ...all,
+                { id: newId(), from: "levi", text: asked.sub && asked.view.kind === "choice" ? `${asked.say} ${asked.sub}` : asked.say, mood: "hi" },
+                { id: newId(), from: "me", text: answer ? told(answer) : "Skip" },
+              ]);
+              resolve(answer);
+            },
+          });
+        }),
+      reply: showReply,
+      work: async (job) => {
+        setWorking(true);
+        try {
+          return await job();
+        } finally {
+          setWorking(false);
+        }
+      },
+      keep: (cards) => void kept.current.push(...cards),
+      flush: () => kept.current.splice(0),
+    };
+    const mine = new CheckInFlow(talk, name, spends, screen);
+    try {
+      mine.care = window.localStorage.getItem(CARE) === talk.date;
+    } catch {
+      // Blocked storage: the check-in still works.
+    }
+    flow.current = mine;
+    if (!start) run(mine.start(talk.opening));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one conversation a visit, from what the page knew when it opened
+  }, []);
+
   const send = (words: string) => {
     const line = words.trim();
-    if (!line || pending) return;
+    if (!line || thinking) return;
+    if (flow.current) {
+      const mine = flow.current;
+      setQuestion(null);
+      setAnswered(false);
+      // What was saved before the question left behind still gets its card and Undo.
+      const cards = kept.current.splice(0);
+      setMessages((all) => [
+        ...all,
+        ...(cards.length ? [{ id: newId(), from: "levi" as const, text: "Saved so far:", mood: "happy" as const, cards }] : []),
+        { id: newId(), from: "me", text: line },
+      ]);
+      setText("");
+      setMood("think");
+      setWorking(true);
+      run(
+        chatTurn(line, [], mine.care)
+          .finally(() => setWorking(false))
+          .then((reply) => {
+            if (reply.care && talk) {
+              try {
+                window.localStorage.setItem(CARE, talk.date);
+              } catch {
+                // Remembered for this visit only.
+              }
+            }
+            return mine.react(reply, line);
+          }),
+      );
+      return;
+    }
     setMessages((all) => [...all, { id: newId(), from: "me", text: line }]);
     setText("");
     setMood("think");
@@ -163,6 +270,14 @@ export function LeviChat({ greeting, aiOn, receiptsOn, start }: { greeting: Gree
         showReply({ text: "Oops, I couldn't reach the app just now. Check your connection and try again.", mood: "shy", cards: [] });
       }
     });
+  };
+
+  /** Levi hops beside the words with every letter. */
+  const type = (words: string) => {
+    setText(words);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      friend.current?.animate([{ transform: "translateY(-7px) rotate(-6deg)" }, { transform: "none" }], { duration: 180, easing: "ease-out" });
+    }
   };
 
   const onSubmit = (event: FormEvent) => {
@@ -228,7 +343,7 @@ export function LeviChat({ greeting, aiOn, receiptsOn, start }: { greeting: Gree
   return (
     <section className="levi-chat" aria-label="Chat with Levi">
       <header className="chat-top">
-        <Levi mood={mood} motion={pending ? "bob" : "wave"} size={58} />
+        <Levi mood={mood} motion={thinking ? "bob" : "wave"} size={58} />
         <div>
           <h1 className="chat-name">Levi</h1>
           <span className="chat-status" data-ai={aiOn || undefined}>{aiOn ? "AI is on" : "Simple helper"}</span>
@@ -242,11 +357,13 @@ export function LeviChat({ greeting, aiOn, receiptsOn, start }: { greeting: Gree
           <div className="bubble">
             <p><b>{greeting.hello}</b></p>
             <p>{greeting.summary}</p>
-            <div className="chat-chips">
-              <button type="button" className="chip" onClick={() => send("what's left today?")}>What&apos;s left today?</button>
-              <button type="button" className="chip" onClick={() => send("how did my week go?")}>How&apos;s my week?</button>
-              <button type="button" className="chip" onClick={() => send("what can you do?")}>What can you do?</button>
-            </div>
+            {talk ? null : (
+              <div className="chat-chips">
+                <button type="button" className="chip" onClick={() => send("what's left today?")}>What&apos;s left today?</button>
+                <button type="button" className="chip" onClick={() => send("how did my week go?")}>How&apos;s my week?</button>
+                <button type="button" className="chip" onClick={() => send("what can you do?")}>What can you do?</button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -269,6 +386,7 @@ export function LeviChat({ greeting, aiOn, receiptsOn, start }: { greeting: Gree
               <Levi mood={m.mood} motion="still" size={40} className="msg-av" />
               <div className="bubble">
                 {m.text ? <p>{m.text}</p> : null}
+                {m.care ? <CareCard /> : null}
                 {m.cards?.map((card, i) => <Card key={i} card={card} onUndo={() => undo(m.id, i, card)} />)}
                 {m.receipt?.ok ? (
                   <div className="chat-card">
@@ -300,7 +418,19 @@ export function LeviChat({ greeting, aiOn, receiptsOn, start }: { greeting: Gree
           ),
         )}
 
-        {pending ? (
+        {question && !thinking ? (
+          <AskBubble
+            key={question.id}
+            question={question}
+            focus={answered}
+            onLess={question.teasing ? () => {
+              setQuestion({ ...question, joke: null, teasing: false, sub: "Okay, less teasing from now on." });
+              void flow.current?.less().catch(() => undefined);
+            } : undefined}
+          />
+        ) : null}
+
+        {thinking ? (
           <div className="msg">
             <Levi mood="think" motion="still" size={40} className="msg-av" />
             <div className="bubble"><span className="typing" role="status" aria-label="Levi is thinking"><i /><i /><i /></span></div>
@@ -323,6 +453,7 @@ export function LeviChat({ greeting, aiOn, receiptsOn, start }: { greeting: Gree
               }
             }}
           >
+            <ChipArt art={q.art} />
             {q.label}
           </button>
         ))}
@@ -336,15 +467,16 @@ export function LeviChat({ greeting, aiOn, receiptsOn, start }: { greeting: Gree
           <input
             ref={input}
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => type(e.target.value)}
             placeholder="Tell me what you did, or ask anything"
             aria-label="Message to Levi"
             maxLength={600}
             autoComplete="off"
             enterKeyHint="send"
           />
+          <span ref={friend} className="chat-friend"><Levi mood={thinking ? "think" : text ? "happy" : "hi"} motion="still" size={34} /></span>
         </div>
-        <button className="chat-send" type="submit" aria-label="Send" disabled={pending || !text.trim()}>
+        <button className="chat-send" type="submit" aria-label="Send" disabled={thinking || !text.trim()}>
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12 20 4l-4 16-4-7zM12 13l8-9" /></svg>
         </button>
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => onPhoto(e.target.files?.[0])} />

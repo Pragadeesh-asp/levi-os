@@ -421,6 +421,12 @@ export async function undo(session: SessionContext, token: UndoToken): Promise<v
       revalidateStats();
       return;
     }
+    case "check_in": {
+      const { error, count } = await supabase.from("check_ins").delete({ count: "exact" }).eq("id", token.id);
+      check(error);
+      if (!count) throw new Error("It was already removed.");
+      return;
+    }
     case "visit": {
       const { error } = await supabase.rpc("undo_visit", { p_visit_id: token.id });
       check(error);
