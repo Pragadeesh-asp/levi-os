@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The website's icon already keeps its letter inside the safe middle, so it only needs a little room. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/icon" android:inset="6%" />

@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "The window may do nothing on this computer: the page inside it is a website.",
+  "windows": ["main"],
+  "permissions": []
+}

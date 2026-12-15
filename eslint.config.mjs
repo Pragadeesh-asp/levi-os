@@ -6,5 +6,5 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   // public/sakuga-vfx holds vendored third-party files, kept byte-identical to upstream.
-  globalIgnores([".next/**", "node_modules/**", "coverage/**", "public/sakuga-vfx/**"]),
+  globalIgnores([".next/**", "node_modules/**", "coverage/**", "public/sakuga-vfx/**", "apps/**"]),
 ]);

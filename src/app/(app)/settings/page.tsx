@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ActionForm } from "@/components/ActionForm";
 import { DeviceConnections } from "@/components/DeviceConnections";
 import { InstallPanel } from "@/components/Install";
+import { Reminders } from "@/components/Reminders";
 import { ConfigurationNotice, Field, PageHeader, Panel, SignedOutState } from "@/components/ui";
 import { getSessionContext, isSupabaseConfigured } from "@/lib/queries";
 import { aiSetupHint, isAiConfigured } from "@/lib/ai/client";
@@ -188,6 +189,8 @@ export default async function SettingsPage() {
           </ActionForm>
         </div>
       </Panel>
+
+      <Reminders />
 
       <Panel>
         <div className="stack-sm" id="devices">

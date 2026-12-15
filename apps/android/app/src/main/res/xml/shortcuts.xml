@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="day" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/my_day">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.levi.leveling" android:targetClass="com.levi.leveling.MainActivity">
+            <extra android:name="page" android:value="/dashboard" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="money" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/money">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.levi.leveling" android:targetClass="com.levi.leveling.MainActivity">
+            <extra android:name="page" android:value="/money" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEVI Leveling</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; color: #1d1a4a; background: #fff; font: 16px/1.55 "Segoe UI", system-ui, sans-serif; text-align: center; }
+  img { width: 84px; height: 84px; border-radius: 20px; }
+  h1 { font-size: 1.6rem; font-style: italic; margin: 16px 0 8px; }
+  p { color: #35315f; margin: 0 auto 22px; max-width: 34ch; }
+  button { padding: 11px 22px; font: italic 800 1rem inherit; color: inherit; background: #fff; border: 3px solid #1d1a4a; border-radius: 15px; box-shadow: 6px 7px 0 #b8b3ff; cursor: pointer; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon.png" alt="">
+  <h1 id="title">LEVI Leveling</h1>
+  <p id="words" role="status">Opening your day…</p>
+  <button id="again" type="button" hidden>Try again</button>
+</main>
+<script>
+  const SITE = "https://levi-levelling.vercel.app";
+  const $ = (id) => document.getElementById(id);
+  async function start() {
+    $("again").hidden = true; $("title").textContent = "LEVI Leveling"; $("words").textContent = "Opening your day…";
+    try {
+      await fetch(SITE + "/icons/icon-192.png", { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(12000) });
+      location.replace(SITE + "/home");
+    } catch {
+      $("title").textContent = "You're offline"; $("words").textContent = "LEVI Leveling needs the internet to load your day. Everything you saved is safe.";
+      $("again").hidden = false;
+    }
+  }
+  $("again").onclick = start; addEventListener("online", start); start();
+</script>
+</body>
+</html>

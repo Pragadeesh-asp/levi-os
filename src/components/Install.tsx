@@ -21,6 +21,7 @@ type InstallState = "unknown" | "installed" | "ready" | "manual";
 
 function readState(): InstallState {
   if (installed || matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone) return "installed";
+  if (/LeviLeveling\//.test(navigator.userAgent)) return "installed"; // the Android app
   return offer ? "ready" : "manual";
 }
 
@@ -52,6 +53,8 @@ export function InstallSetup() {
   return null;
 }
 
+const DOWNLOADS = "https://github.com/Pragadeesh-asp/levi-os/releases/latest";
+
 async function install() {
   const current = offer;
   if (!current) return;
@@ -72,8 +75,8 @@ export function InstallPanel() {
       ) : null}
       <ul className="muted" style={{ margin: 0, paddingLeft: "1.1rem" }}>
         <li><strong>iPhone, iPad:</strong> open this site in Safari, tap Share, then Add to Home Screen.</li>
-        <li><strong>Android:</strong> open it in Chrome, tap ⋮, then Install app.</li>
-        <li><strong>Windows, Linux:</strong> open it in Edge or Chrome and use the install icon in the address bar.</li>
+        <li><strong>Windows, Android:</strong> <a href={DOWNLOADS} target="_blank" rel="noreferrer">download the app</a>. Chrome and Edge can also install this site.</li>
+        <li><strong>Linux:</strong> open it in Chrome or Edge and use the install icon in the address bar.</li>
         <li><strong>Mac:</strong> in Safari choose File, then Add to Dock. Chrome and Edge work too.</li>
       </ul>
       <p className="faint">In the installed app, sign in with your email and password.</p>
