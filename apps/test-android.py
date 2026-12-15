@@ -47,7 +47,7 @@ try:
     shell('cmd connectivity airplane-mode disable'); shell('svc wifi enable'); shell('svc data enable')
     until('sign in', 120); ok('comes back by itself when the internet is back')
 
-    crashes = [line for line in adb('logcat', '-d').splitlines() if 'FATAL EXCEPTION' in line]
+    crashes = [line for line in adb('logcat', '-d').splitlines() if 'AndroidRuntime: Process: ' + APP in line]  # other apps on the test phone crash too
     assert not crashes, crashes; ok('no crash')
 finally:
     with open(os.path.join(shots, 'log.txt'), 'w', encoding='utf-8') as file: file.write(adb('logcat', '-d'))
