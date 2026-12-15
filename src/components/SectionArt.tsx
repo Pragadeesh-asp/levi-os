@@ -81,6 +81,7 @@ const DRAW: Record<ArtKey, (c: string) => string> = {
     `<g class="art-float"><path d="M56 22 h86 a10 10 0 0 1 0 20 h-6 v76 a10 10 0 0 1 -10 10 h-80 a10 10 0 0 1 0 -20 h6 v-76 a10 10 0 0 1 4 -10z" fill="#fff8ea" ${S()}/>` +
     [54, 76, 98].map((y, i) => `<rect x="62" y="${y - 8}" width="14" height="14" rx="3" fill="${i < 2 ? c : "#fff"}" ${S(2.5)}/>${i < 2 ? `<path d="M65 ${y} l3 3 l6 -7" fill="none" ${S(2.5)}/>` : ""}<line x1="84" y1="${y}" x2="124" y2="${y}" ${S(3)}/>`).join("") +
     `</g>`,
+  me: (c) => DRAW.home(c),
   review: (c) => `<g class="art-float"><path d="M118 20 a52 52 0 1 0 30 92 a42 42 0 1 1 -30 -92z" fill="#fff8c8" ${S()}/></g>${star(56, 34, 9, "#fff")}${star(150, 40, 6, "#fff")}${star(60, 108, 7, c)}`,
   week: (c) =>
     [0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="${18 + i * 24}" y="${44 + (i % 2) * 8}" width="20" height="52" rx="3" fill="${i < 5 ? c : "#fff"}" ${S(2.5)}/>`).join("") +

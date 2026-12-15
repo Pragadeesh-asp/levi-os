@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import type { Ref } from "react";
+import { ACHIEVEMENTS } from "@/lib/progression";
 import { ACHIEVEMENT_EVENT } from "@/lib/reward";
 import type { SakugaButtonElement, SakugaToastElement } from "@/types/sakuga-vfx";
 
@@ -93,7 +94,7 @@ export function AchievementToast() {
       const names = (event as CustomEvent<string[]>).detail;
       const toast = ref.current;
       if (!toast || typeof toast.show !== "function") return;
-      toast.show(names.length === 1 ? `Unlocked: ${names[0]}` : `Unlocked ${names.length} achievements`);
+      toast.show(names.length === 1 ? `Unlocked: ${ACHIEVEMENTS.find((a) => a.id === names[0])?.title ?? names[0]}` : `Unlocked ${names.length} achievements`);
     };
     window.addEventListener(ACHIEVEMENT_EVENT, onAchievements);
     return () => window.removeEventListener(ACHIEVEMENT_EVENT, onAchievements);

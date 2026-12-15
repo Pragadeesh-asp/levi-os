@@ -136,10 +136,25 @@ export function SidebarNav() {
 export function MobileNav() {
   const pathname = usePathname();
   const hubKey = currentHubKey(pathname);
+  const [away, setAway] = useState(false);
+
+  // The + steps aside while you read down the page and returns when you scroll back up.
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const now = window.scrollY;
+      if (Math.abs(now - last) < 8) return;
+      setAway(now > last && now > 80);
+      last = now;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <>
       {pathname === "/home" ? null : (
-        <QuickAddButton className="quick-add-fab">
+        <QuickAddButton className="quick-add-fab" away={away}>
           <Icon path="M12 5v14M5 12h14" size={24} />
           <span className="sr-only">Quick add</span>
         </QuickAddButton>

@@ -11,9 +11,9 @@ import { reward } from "@/lib/reward";
 const OPEN_EVENT = "levi:quick-add";
 
 /** Opens the one quick-add box from anywhere in the app. */
-export function QuickAddButton({ className, children }: { className?: string; children: React.ReactNode }) {
+export function QuickAddButton({ className, children, away }: { className?: string; children: React.ReactNode; away?: boolean }) {
   return (
-    <button type="button" className={className} aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
+    <button type="button" className={className} data-away={away || undefined} aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
       {children}
     </button>
   );

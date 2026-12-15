@@ -32,13 +32,13 @@ const TINT: Record<ChatCard["icon"], string> = {
   money: "#fff3cf", split: "#fff3cf", study: "#fff8d6", habit: "#ffe9da", mission: "#ffe1e1", journal: "#ffe6f1", list: "#e8e6ff", visit: "#dff5ea", saving: "#fff3cf", info: "#e8e6ff", receipt: "#fff3cf", sleep: "#e8e6ff", move: "#dff5ea", feel: "#ffe6f1", done: "#dff5ea",
 };
 const QUICK: { label: string; art: SectionKey; fill?: string; send?: string; receipt?: true }[] = [
-  { label: "I studied…", art: "learning", fill: "studied " },
   { label: "I spent…", art: "money", fill: "spent " },
+  { label: "I studied…", art: "learning", fill: "studied " },
+  { label: "What's left today?", art: "today", send: "what's left today?" },
   { label: "Split a bill", art: "owed", fill: "spent  on  split with " },
   { label: "Scan a receipt", art: "lists", receipt: true },
   { label: "Habit done", art: "habits", fill: "did my " },
   { label: "Grateful for…", art: "journal", fill: "grateful for " },
-  { label: "What's left today?", art: "today", send: "what's left today?" },
   { label: "How's my week?", art: "week", send: "how did my week go?" },
 ];
 const START_FILL: Record<string, string> = { split: "spent  on  split with ", spend: "spent ", study: "studied " };
@@ -128,6 +128,7 @@ export function LeviChat({ greeting, aiOn, receiptsOn, start, talk = null, name 
   const loaded = useRef(false);
   const [question, setQuestion] = useState<Question | null>(null);
   const [answered, setAnswered] = useState(false);
+  const [more, setMore] = useState(false);
   const [working, setWorking] = useState(false);
   const flow = useRef<CheckInFlow | null>(null);
   const kept = useRef<ChatCard[]>([]);
@@ -439,7 +440,7 @@ export function LeviChat({ greeting, aiOn, receiptsOn, start, talk = null, name 
       </div>
 
       <div className="chat-quick" role="group" aria-label="Quick buttons">
-        {QUICK.map((q) => (
+        {(more ? QUICK : QUICK.slice(0, 2)).map((q) => (
           <button
             key={q.label}
             type="button"
@@ -457,6 +458,7 @@ export function LeviChat({ greeting, aiOn, receiptsOn, start, talk = null, name 
             {q.label}
           </button>
         ))}
+        <button type="button" className="chip chip-more" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Less" : "More"}</button>
       </div>
 
       <form className="chat-composer" onSubmit={onSubmit}>

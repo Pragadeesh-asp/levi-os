@@ -18,11 +18,11 @@
   --edge: #dcdaf0;
   --edge-strong: #b8b3ff;
   --ink: #1d1a4a;
-  /* Every word is at least 7:1 on its background (WCAG AAA); placeholders are 5:1 and italic, so
+  /* Every word is at least 7:1 on its background (WCAG AAA); placeholders are italic, so
      they read clearly without looking like something already typed. Nothing is under 13px. */
-  --ink-muted: #433f70;
-  --ink-faint: #4e4a7a;
-  --ink-placeholder: #6b6796;
+  --ink-muted: #35315f;
+  --ink-faint: #3d3968;
+  --ink-placeholder: #57527f;
   --accent: #8f8df7;
   --accent-ink: #1d1a4a;
   /* The periwinkle accent is for shapes; words use this darker one. */
@@ -660,9 +660,9 @@ sakuga-button[data-saving]::part(button) { opacity: 1; cursor: progress; }
   transition: transform 110ms ease, box-shadow 110ms ease;
 }
 .check-chip input:checked + span {
-  background: var(--accent);
+  background: var(--ink);
   border-color: var(--ink);
-  color: var(--ink);
+  color: #fff;
   box-shadow: var(--hard-sm);
   transform: translate(-1px, -1px);
 }
@@ -955,8 +955,8 @@ details.utility > summary:hover { color: var(--ink); }
   .shell:has(.levi-chat) { padding: calc(10px + env(safe-area-inset-top)) 10px calc(84px + env(safe-area-inset-bottom)); }
   .levi-chat { height: calc(100dvh - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 420px; border-radius: 18px; box-shadow: 5px 6px 0 #ffd84a; }
   .chat-log { padding: 14px 12px; }
-  .chat-quick { flex-wrap: nowrap; overflow-x: auto; padding: 8px 12px 4px; scrollbar-width: none; }
-  .chat-quick .chip { flex: none; }
+  .chat-quick { gap: 6px; padding: 8px 12px 4px; }
+  .chat-quick .chip { flex: none; padding-inline: 10px; }
   .chat-composer { padding: 8px 12px 12px; }
 }
 
@@ -1202,3 +1202,68 @@ details.utility > summary:hover { color: var(--ink); }
 .talk-styles legend { margin-bottom: 8px; font-weight: 800; }
 .talk-styles label { display: flex; align-items: baseline; gap: 10px; margin: 0; font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { .feel-face { transition: none; transform: none; } }
+
+/* ==========================================================================
+   Calm pages: My day and Me. One column, few words, a lot of white.
+   ========================================================================== */
+.calm { display: grid; gap: 28px; max-width: 600px; margin: 0 auto; }
+.calm-head { display: flex; align-items: center; gap: 18px; }
+.calm-head .levi { flex: none; }
+.calm-head p { color: var(--ink-muted); font-weight: 700; }
+.calm-head h1 { font-size: clamp(1.7rem, 5.5vw, 2.2rem); line-height: 1.15; }
+/* Plain cards here: the ink line and the shadow stay, the coloured strip goes. */
+.calm .panel { padding: 22px; box-shadow: 5px 6px 0 var(--sec, var(--edge-strong)); }
+.calm-goal { display: grid; gap: 8px; justify-items: start; }
+.calm-goal p { color: var(--ink-muted); font-weight: 700; }
+.calm-goal h2 { font-size: 1.45rem; overflow-wrap: anywhere; }
+.calm-goal h2[data-done] { text-decoration: line-through; text-decoration-thickness: 2.5px; }
+.facts { display: grid; margin: 0; }
+.facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 13px 0; border-top: var(--line-thin) solid var(--edge); }
+.facts > div:first-child { padding-top: 0; border-top: 0; }
+.facts > div:last-child { padding-bottom: 0; }
+.facts dt { flex: none; color: var(--ink-muted); font-weight: 700; }
+.facts dd { margin: 0; text-align: right; font: italic 800 1.15rem/1.35 var(--font-display); font-variant-numeric: tabular-nums; }
+.facts dd a { text-decoration: none; }
+.facts dd a:hover { text-decoration: underline; }
+.facts dd small { color: var(--ink-muted); font: 600 0.95rem var(--font); }
+.facts .facts-words { font: 600 1rem/1.45 var(--font); overflow-wrap: anywhere; }
+.calm-more { color: var(--ink-muted); }
+.calm-more a { display: inline-block; padding-block: 6px; color: var(--accent-text); font-weight: 800; }
+.calm-more + .calm-more { margin-top: -18px; }
+.calm-notes { display: grid; gap: 12px; }
+.calm-notes p { font-size: 1.06rem; }
+.calm-link { justify-self: start; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px 6px; margin: 0; padding: 0; list-style: none; }
+.month-name { padding-bottom: 6px; text-align: center; color: var(--ink-muted); font-weight: 800; }
+.month li { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 14px; }
+.month li[data-today] { background: var(--sec-soft); box-shadow: inset 0 0 0 2.5px var(--ink); }
+.month li .levi { width: min(100%, 54px); height: auto; }
+.month li i { color: var(--ink-muted); font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* On a laptop the menu already lists the hub's pages, so the strip is only for phones and the icon rail. */
+@media (min-width: 900px) { .app:not(:has(.sidebar[data-rail])) .hub-strip { display: none; } }
+
+/* The phone's bottom bar floats: one ink outline, and the page you are on in solid ink. */
+.tabbar {
+  inset: auto max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  /* "Look back" is the longest word, so it gets the widest place. */
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.28fr);
+  gap: 2px;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 5px;
+  border: 2.5px solid var(--ink);
+  border-radius: 22px;
+  /* The second shadow is the page colour: nothing shows through under the floating bar. */
+  box-shadow: 0 4px 0 var(--edge-strong), 0 46px 0 22px var(--bg);
+}
+.tab { min-height: 52px; border-radius: 16px; color: var(--ink); font-size: 0.8125rem; white-space: nowrap; }
+.tab[aria-current="page"] { background: var(--ink); color: #fff; box-shadow: none; }
+.tab[aria-current="page"] svg { color: var(--c, #ffd84a); }
+@media (max-width: 899px) {
+  .quick-add-fab { bottom: calc(90px + env(safe-area-inset-bottom)); transition: transform 0.2s; }
+  /* Calm pages are for reading: nothing floats over them. Levi is one tap away on Home. */
+  .app:has(.calm) .quick-add-fab { display: none; }
+  .quick-add-fab[data-away] { transform: translateY(170px); }
+}
+@media (prefers-reduced-motion: reduce) { .quick-add-fab { transition: none; } }

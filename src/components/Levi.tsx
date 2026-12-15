@@ -11,6 +11,9 @@ import type { Mood } from "@/lib/chat/cards";
 /** Levi's moods, and the two sadder faces of the feeling slider. */
 export type Face = Mood | "low" | "sad";
 
+/** Levi's face for a feeling from -3 to 3. */
+export const faceFor = (score: number): Face => (score <= -1.5 ? "sad" : score <= -0.5 ? "low" : score < 0.5 ? "hi" : score < 2.5 ? "happy" : "cheer");
+
 const INK = "#1d1a4a";
 const POINTS = Array.from({ length: 10 }, (_, i) => {
   const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 25 : 50;

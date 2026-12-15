@@ -9,12 +9,12 @@ export type SectionKey =
   | "today" | "missions" | "habits" | "focus"
   | "quests" | "side" | "learning" | "journal" | "places"
   | "money" | "owed" | "lists"
-  | "review" | "week"
+  | "me" | "review" | "week"
   | "settings";
 
 export type Section = {
   key: SectionKey;
-  href: "/home" | "/money/owed" | "/dashboard" | "/missions" | "/habits" | "/focus" | "/quests" | "/side-quests" | "/learning" | "/journal" | "/places" | "/money" | "/lists" | "/review" | "/week" | "/settings";
+  href: "/home" | "/money/owed" | "/dashboard" | "/missions" | "/habits" | "/focus" | "/quests" | "/side-quests" | "/learning" | "/journal" | "/places" | "/money" | "/lists" | "/me" | "/review" | "/week" | "/settings";
   label: string;
   /** Shapes only (strips, fills, shadows). Never used for words. */
   color: string;
@@ -43,6 +43,7 @@ const ICONS = {
   wallet: "M4 7.5a2.5 2.5 0 0 1 2.5-2.5H18v3.5M4 7.5V18a2 2 0 0 0 2 2h14V8.5H6.5A2.5 2.5 0 0 1 4 7.5zM16 14.5h1.5",
   history: "M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v4h4M12 8v4.5l3 2",
   chat: "M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.2A2.5 2.5 0 0 1 4 13.5zM8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01",
+  heart: "M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z",
   hand: "M3 14h3l3.5-2.5c1-.7 2.3-.6 3 .3L15 14H9.5M6 19h8.5l6-4.5c.8-.6.7-1.9-.2-2.3-.6-.3-1.3-.2-1.8.2L15 15M14 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
 } as const;
 
@@ -62,6 +63,7 @@ export const SECTIONS: Record<SectionKey, Section> = {
   money: { key: "money", href: "/money", label: "Spending", color: "#ffc93c", soft: "#fff3cf", icon: ICONS.coin },
   owed: { key: "owed", href: "/money/owed", label: "Who owes you", color: "#ffc93c", soft: "#fff3cf", icon: ICONS.hand },
   lists: { key: "lists", href: "/lists", label: "Lists", color: "#8f8df7", soft: "#e8e6ff", icon: ICONS.checklist },
+  me: { key: "me", href: "/me", label: "Me", color: "#ffd84a", soft: "#fff6cf", icon: ICONS.heart },
   review: { key: "review", href: "/review", label: "Day review", color: "#8f8df7", soft: "#e6e4ff", icon: ICONS.moon },
   week: { key: "week", href: "/week", label: "Week", color: "#ff8cc0", soft: "#ffe6f1", icon: ICONS.calendar },
   settings: { key: "settings", href: "/settings", label: "Settings", color: "#8f8df7", soft: "#e8e6ff", icon: ICONS.gear },
@@ -79,7 +81,7 @@ export const GROUPS: SectionGroup[] = [
   { key: "today", name: "Today", href: "/hub/today", icon: ICONS.sun, color: "#ff6b6b", soft: "#ffe1e1", blurb: "What's on for today", keys: ["today", "missions", "habits", "focus"] },
   { key: "grow", name: "Grow", href: "/hub/grow", icon: ICONS.sprout, color: "#5dd6a0", soft: "#dff5ea", blurb: "Get better at things", keys: ["quests", "side", "learning", "journal", "places"] },
   { key: "money", name: "Money", href: "/hub/money", icon: ICONS.wallet, color: "#ffc93c", soft: "#fff3cf", blurb: "Where it goes, and who owes you", keys: ["money", "owed", "lists"] },
-  { key: "back", name: "Look back", href: "/hub/back", icon: ICONS.history, color: "#8f8df7", soft: "#e6e4ff", blurb: "How it went", keys: ["review", "week"] },
+  { key: "back", name: "Look back", href: "/hub/back", icon: ICONS.history, color: "#8f8df7", soft: "#e6e4ff", blurb: "How it went", keys: ["me", "review", "week"] },
 ];
 
 export function hubFor(key: string): SectionGroup | undefined {

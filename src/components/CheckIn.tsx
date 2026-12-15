@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { Levi, type Face } from "@/components/Levi";
+import { faceFor, Levi } from "@/components/Levi";
 import { STYLES, type Style } from "@/lib/chat/voice";
 import { feelWord, MOVE_NAMES, toMinute, toTime, WHYS } from "@/lib/chat/talk-words";
 import { buzz } from "@/lib/lively";
@@ -45,7 +45,6 @@ export interface Question {
 
 type OnAnswer = (answer: Answer | null) => void;
 
-const faceFor = (score: number): Face => (score <= -2 ? "sad" : score < 0 ? "low" : score === 0 ? "hi" : score < 3 ? "happy" : "cheer");
 
 function Foot({ onSkip, onNext, label = "Next" }: { onSkip: () => void; onNext?: () => void; label?: string }) {
   return (

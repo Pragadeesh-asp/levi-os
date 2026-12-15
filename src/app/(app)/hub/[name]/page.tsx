@@ -71,10 +71,10 @@ async function tilesFor(key: HubKey, session: SessionContext): Promise<Tile[]> {
     const best = [...habits].sort((a, b) => b.current_streak - a.current_streak)[0];
     const focusMin = Math.round((focus?.focused_seconds ?? 0) / 60);
     return [
+      { href: "/dashboard", title: "Overview", icon: S.today.icon, status: "My day, on one calm page" },
       { href: S.missions.href, title: "Missions", icon: S.missions.icon, status: open.length ? `${open.length} left · next: ${open[0].title}` : missions.length ? "All done today!" : "Nothing planned yet", badge: open.length },
       { href: S.habits.href, title: "Habits", icon: S.habits.icon, status: due.length ? `${due.map((h) => h.name).slice(0, 2).join(", ")} due` : best?.current_streak ? `${best.name}: ${best.current_streak}-day streak` : "Build a streak", badge: due.length },
       { href: S.focus.href, title: "Focus", icon: S.focus.icon, status: focusMin ? `${formatMinutes(focusMin)} today` : "Start a focus session" },
-      { href: "/dashboard", title: "Overview", icon: S.today.icon, status: "Your whole day on one page, and Plan my day" },
     ];
   }
   if (key === "grow") {
@@ -121,6 +121,7 @@ async function tilesFor(key: HubKey, session: SessionContext): Promise<Tile[]> {
   const t = sumDays(week);
   const wins = week.filter((d) => d.missions_completed + d.habits_logged > 0).length;
   return [
+    { href: S.me.href, title: "Me", icon: S.me.icon, status: "How your days feel, and why" },
     { href: S.review.href, title: "Day review", icon: S.review.icon, status: "How today went, and how you felt" },
     { href: S.week.href, title: "Week", icon: S.week.icon, status: week.length ? `${wins} of 7 days had a win · ${t.xp_net} XP` : "Your last 7 days" },
   ];
